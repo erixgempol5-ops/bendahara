@@ -1,0 +1,4041 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Keuangan Kas Dusun Sejo — Laporan Publik</title>
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS & RESET (ZERO EXTERNAL DEPENDENCY)
+       ===================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-sidebar: #0f172a;
+      --bg-sidebar-hover: #1e293b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      --emerald: #059669;
+      --emerald-dark: #047857;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --rose: #e11d48;
+      --rose-dark: #be123c;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --sky: #0284c7;
+      --sky-soft: #f0f9ff;
+      --sky-border: #bae6fd;
+      --indigo: #4f46e5;
+      --purple: #7c3aed;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       2. LAYOUT SHELL (SIDEBAR + MAIN CONTENT)
+       ===================================================================== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 268px;
+      background: var(--bg-sidebar);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-brand {
+      padding: 20px;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #047857);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35);
+    }
+
+    .brand-text small {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #34d399;
+      font-weight: 700;
+    }
+
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 11px;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 165px;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 16px 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      font-weight: 700;
+      padding: 4px 10px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-sidebar-hover);
+      color: #ffffff;
+    }
+
+    .nav-btn.active {
+      background: var(--emerald);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35);
+    }
+
+    .nav-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .sidebar-footer {
+      padding: 14px;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Mobile Header */
+    .mobile-header {
+      display: none;
+      background: var(--bg-sidebar);
+      color: #ffffff;
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 35;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 38;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .badge-period {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .dot-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      display: inline-block;
+    }
+
+    .topbar h2 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* =====================================================================
+       3. BUTTONS & FORM CONTROLS
+       ===================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 11px;
+      border-radius: 8px;
+    }
+
+    .btn-primary {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--emerald-dark); }
+
+    .btn-dark {
+      background: #0f172a;
+      color: #ffffff;
+    }
+    .btn-dark:hover { background: #1e293b; }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    .btn-sky {
+      background: var(--sky-soft);
+      color: #0369a1;
+      border-color: var(--sky-border);
+    }
+    .btn-sky:hover { background: #e0f2fe; }
+
+    .btn-amber {
+      background: var(--amber-soft);
+      color: #b45309;
+      border-color: var(--amber-border);
+    }
+    .btn-amber:hover { background: #fef3c7; }
+
+    .btn-danger {
+      background: var(--rose-soft);
+      color: var(--rose-dark);
+      border-color: var(--rose-border);
+    }
+    .btn-danger:hover { background: #ffe4e6; }
+
+    .btn-danger-solid {
+      background: var(--rose);
+      color: #ffffff;
+    }
+    .btn-danger-solid:hover { background: var(--rose-dark); }
+
+    .input, .select {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 12px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .select:focus {
+      outline: none;
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+    }
+
+    .input-inline {
+      padding: 4px 7px;
+      border-radius: 6px;
+      border: 1px solid #0284c7;
+      font-size: 12px;
+      background: #ffffff;
+      width: 100%;
+    }
+
+    /* =====================================================================
+       4. GLOBAL PERIOD CONTROLLER
+       ===================================================================== */
+    .period-bar-wrap {
+      padding: 14px 24px 0;
+    }
+
+    .period-card {
+      max-width: 1320px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .period-presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: #334155;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--emerald);
+      color: var(--emerald-dark);
+    }
+
+    .pill-btn.active {
+      background: var(--emerald);
+      color: #ffffff;
+      border-color: var(--emerald);
+    }
+
+    .period-inputs-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    /* =====================================================================
+       5. CONTENT CONTAINER, CARDS & GRIDS
+       ===================================================================== */
+    .content-container {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #064e3b 100%);
+      color: #ffffff;
+      border: none;
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .card-hero .kpi-title {
+      color: #6ee7b7;
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-footer {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .card-hero .kpi-footer {
+      border-top-color: rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+    }
+
+    .kpi-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-header h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .card-header p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       6. TABLES & BADGES
+       ===================================================================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+    }
+
+    .table-scroll-y {
+      max-height: 580px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+
+    thead th {
+      background: #f8fafc;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-strong);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tfoot td {
+      background: #f1f5f9;
+      font-weight: 800;
+      padding: 11px 12px;
+      border-top: 2px solid var(--border-strong);
+    }
+
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+    .text-emerald { color: var(--emerald-dark); }
+    .text-rose { color: var(--rose-dark); }
+    .text-amber { color: #b45309; }
+    .text-sky { color: #0369a1; }
+    .fw-bold { font-weight: 700; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+
+    /* Bidang Grid Cards */
+    .bidang-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .bidang-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .bidang-card:hover {
+      border-color: var(--emerald);
+      transform: translateY(-1px);
+    }
+
+    .bidang-card.selected {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+    }
+
+    /* Two-column grids */
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .three-col-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .four-col-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    /* Alert Box */
+    .alert-amber {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #78350f;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--emerald);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* =====================================================================
+       7. MODALS & TOAST NOTIFICATIONS
+       ===================================================================== */
+    .treasurer-only {
+      display: none !important;
+    }
+
+    body.is-treasurer .treasurer-only {
+      display: inline-flex !important;
+    }
+
+    body.is-treasurer .treasurer-only-block {
+      display: block !important;
+    }
+
+    .treasurer-only-block {
+      display: none !important;
+    }
+
+    .dropzone-area {
+      border: 2px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 24px 16px;
+      text-align: center;
+      background: var(--bg-subtle);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dropzone-area:hover, .dropzone-area.dragover {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 480px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+      border: 1px solid var(--border);
+    }
+
+    .modal-head {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-head h4 {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 18px;
+      line-height: 1;
+      padding: 4px;
+    }
+    .modal-close:hover { color: #ffffff; }
+
+    .modal-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 12.5px;
+    }
+
+    .modal-foot {
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid var(--emerald);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast-item.warn {
+      background: #78350f;
+      border-color: #f59e0b;
+    }
+
+    /* =====================================================================
+       8. PRINTABLE REPORT STYLES
+       ===================================================================== */
+    .report-sheet {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .report-kop {
+      text-align: center;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 14px;
+    }
+
+    .sign-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      text-align: center;
+      margin-top: 24px;
+      font-size: 12px;
+    }
+
+    .sign-space {
+      height: 64px;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printable-report, #printable-report * { visibility: visible; }
+      #printable-report {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        border: none;
+        padding: 10px;
+        box-shadow: none;
+      }
+      .no-print { display: none !important; }
+    }
+
+    /* =====================================================================
+       9. RESPONSIVE BREAKPOINTS
+       ===================================================================== */
+    @media (max-width: 1120px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid { grid-template-columns: 1fr; }
+      .bidang-cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 900px) {
+      .mobile-header { display: flex; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.open { display: block; }
+      .period-inputs-grid { grid-template-columns: 1fr; }
+      .two-col-grid { grid-template-columns: 1fr; }
+      .four-col-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .bidang-cards-grid { grid-template-columns: 1fr; }
+      .three-col-grid { grid-template-columns: 1fr; }
+      .topbar, .period-bar-wrap, .content-container { padding-left: 14px; padding-right: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div id="toast-stack" class="toast-stack no-print"></div>
+
+  <!-- Mobile Top Header -->
+  <header class="mobile-header no-print">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="brand-logo" style="width:34px;height:34px;font-size:13px;">DS</div>
+      <div>
+        <div style="font-weight:800;font-size:13px;">KAS DUSUN SEJO</div>
+        <div id="mobile-period-label" style="font-size:10px;color:#6ee7b7;">JULI 2026 – JULI 2027 (SEMUA DATA)</div>
+      </div>
+    </div>
+    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleMobileSidebar()">☰ Menu</button>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop no-print" onclick="toggleMobileSidebar()"></div>
+
+  <div class="app-shell">
+    <!-- ===================================================================
+         SIDEBAR NAVIGATION
+         =================================================================== -->
+    <aside id="sidebar" class="sidebar no-print">
+      <div class="sidebar-brand">
+        <div style="display:flex;align-items:center;gap:11px;min-width:0;">
+          <div class="brand-logo">DS</div>
+          <div class="brand-text">
+            <small>Transparansi Publik</small>
+            <h1>KAS DUSUN SEJO</h1>
+            <span id="sidebar-period-label">JULI 2026 – JULI 2027</span>
+          </div>
+        </div>
+        <button type="button" class="modal-close" style="display:none;" id="sidebar-close-btn" onclick="toggleMobileSidebar()">✕</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-label">Menu Utama</div>
+        <button type="button" class="nav-btn active" data-tab="overview" onclick="switchTab('overview')">
+          <span class="nav-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>1. Ringkasan & Grafik</span>
+          </span>
+        </button>
+
+        <button type="button" class="nav-btn" data-tab="master" onclick="switchTab('master')">
+          <span class="nav-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>2. Buku Kas Master</span>
+          </span>
+          <span id="sidebar-tx-badge" class="nav-pill mono">63</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-tab="bulanan" onclick="switchTab('bulanan')">
+          <span class="nav-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>3. Rekap Bulanan</span>
+          </span>
+        </button>
+
+        <button type="button" class="nav-btn" data-tab="bidang" onclick="switchTab('bidang')">
+          <span class="nav-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span>4. Per Bidang (Grup)</span>
+          </span>
+        </button>
+
+        <button type="button" class="nav-btn" data-tab="hutang" onclick="switchTab('hutang')">
+          <span class="nav-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+            <span>5. Hutang & Lain-Lain</span>
+          </span>
+        </button>
+
+        <button type="button" class="nav-btn" data-tab="laporan" onclick="switchTab('laporan')">
+          <span class="nav-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>6. Laporan Resmi</span>
+          </span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="sidebar-auth-status" style="font-size:11px;padding:8px 10px;border-radius:10px;background:#1e293b;color:#94a3b8;display:flex;align-items:center;justify-content:space-between;">
+          <span>Status: <strong style="color:#f8fafc;">Publik (Baca)</strong></span>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openModal('modal-login')">Login</button>
+        </div>
+        <button type="button" class="btn btn-primary treasurer-only" style="width:100%;" onclick="requireTreasurer(function(){ openModal('modal-add-tx'); })">+ Tambah Transaksi Baru</button>
+        <button type="button" class="btn btn-sky treasurer-only" style="width:100%;" onclick="requireTreasurer(function(){ openImportExcelModal(); })">📥 Import Excel Serentak</button>
+        <button type="button" class="btn btn-secondary treasurer-only" style="width:100%;background:#1e293b;color:#cbd5e1;border-color:#334155;" onclick="requireTreasurer(function(){ openModal('modal-reset'); })">↺ Reset Data Excel Asli</button>
+      </div>
+    </aside>
+
+    <!-- ===================================================================
+         MAIN CONTENT AREA
+         =================================================================== -->
+    <div class="main-area">
+      <!-- Top Bar -->
+      <div class="topbar no-print">
+        <div>
+          <div class="topbar-meta">
+            <span id="topbar-period-badge" class="badge-period">
+              <span class="dot-pulse"></span>
+              Periode Aktif: JULI 2026 – JULI 2027 (SEMUA DATA)
+            </span>
+            <span id="role-badge-topbar" class="badge" style="background:#f1f5f9;color:#475569;border-color:#cbd5e1;">🔒 Mode Publik (Read-Only)</span>
+            <span style="font-size:11px;color:var(--text-muted);">• Sumber: Kas Dusun Sejo (2).xlsx</span>
+          </div>
+          <h2 id="page-heading">Ringkasan Keuangan & Grafik</h2>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="btn-login-topbar" class="btn btn-primary" onclick="openModal('modal-login')">🔐 Login Bendahara</button>
+          <button type="button" id="btn-logout-topbar" class="btn btn-danger treasurer-only" onclick="logoutTreasurer()">🚪 Logout Bendahara</button>
+          <button type="button" class="btn btn-secondary treasurer-only" onclick="requireTreasurer(openEditBcaModal)">🏦 Edit Saldo BCA</button>
+          <button type="button" class="btn btn-dark" onclick="switchTab('laporan')">🖨️ Laporan Resmi</button>
+        </div>
+      </div>
+
+      <!-- Global Period Controller -->
+      <div class="period-bar-wrap no-print">
+        <div class="period-card">
+          <div class="period-presets-row">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+              <span style="font-size:11px;font-weight:800;color:var(--text-muted);text-transform:uppercase;">Filter Periode:</span>
+              <div id="preset-pills-container" class="preset-pills"></div>
+            </div>
+            <span id="period-count-badge" class="badge mono" style="background:var(--emerald-soft);color:var(--emerald-dark);border-color:var(--emerald-border);">63 Transaksi Cocok</span>
+          </div>
+
+          <div class="period-inputs-grid">
+            <div>
+              <label class="field-label" for="input-period-label">Label / Judul Periode (Dapat Diinputkan Bebas)</label>
+              <input type="text" id="input-period-label" class="input fw-bold" value="JULI 2026 – JULI 2027 (SEMUA DATA)" />
+            </div>
+            <div>
+              <label class="field-label" for="input-period-start">Dari Tanggal</label>
+              <input type="date" id="input-period-start" class="input mono" value="2026-07-01" />
+            </div>
+            <div>
+              <label class="field-label" for="input-period-end">Sampai Tanggal</label>
+              <input type="date" id="input-period-end" class="input mono" value="2027-12-31" />
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-primary" onclick="applyCustomPeriod()">✓ Terapkan</button>
+              <button type="button" class="btn btn-secondary" onclick="setPeriodPreset('ALL')">Semua</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content Container -->
+      <div class="content-container">
+
+        <!-- ===============================================================
+             TAB 1: RINGKASAN & GRAFIK
+             =============================================================== -->
+        <section id="tab-overview" class="tab-panel active">
+          <!-- 4 Kartu KPI Utama -->
+          <div class="kpi-grid">
+            <div class="card card-hero">
+              <div class="kpi-top">
+                <div>
+                  <div class="kpi-title">Jumlah Keseluruhan Saldo Dusun</div>
+                  <div id="kpi-total-all" class="kpi-value mono">Rp 80.248.324</div>
+                </div>
+                <button type="button" class="btn btn-sm treasurer-only" style="background:rgba(255,255,255,0.14);color:#fff;" onclick="requireTreasurer(openEditBcaModal)" title="Edit Saldo BCA">✎</button>
+              </div>
+              <div class="kpi-footer">
+                <div class="kpi-row">
+                  <span style="color:#94a3b8;">Rek. BCA (31 Okt 2026):</span>
+                  <span id="kpi-bca-val" class="mono fw-bold" style="color:#ffffff;">Rp 66.676.376</span>
+                </div>
+                <div class="kpi-row">
+                  <span style="color:#94a3b8;">Saldo Kas Tunai:</span>
+                  <span id="kpi-tunai-sub" class="mono fw-bold" style="color:#6ee7b7;">Rp 13.571.948</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="kpi-top">
+                <div>
+                  <div id="kpi-in-label" class="kpi-title">Kas Dana Masuk</div>
+                  <div id="kpi-in-val" class="kpi-value mono text-emerald">Rp 62.834.128</div>
+                </div>
+                <div class="icon-box" style="background:var(--emerald-soft);color:var(--emerald);">↓</div>
+              </div>
+              <div class="kpi-footer">
+                <div class="kpi-row">
+                  <span style="color:var(--text-muted);">Saldo Awal Periode:</span>
+                  <span id="kpi-awal-val" class="mono fw-bold">Rp 0</span>
+                </div>
+                <div class="kpi-row">
+                  <span style="color:var(--text-muted);">Frekuensi Masuk:</span>
+                  <span id="kpi-in-count" class="fw-bold text-emerald">8 Transaksi</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="kpi-top">
+                <div>
+                  <div id="kpi-out-label" class="kpi-title">Kas Dana Keluar</div>
+                  <div id="kpi-out-val" class="kpi-value mono text-rose">Rp 49.262.180</div>
+                </div>
+                <div class="icon-box" style="background:var(--rose-soft);color:var(--rose);">↑</div>
+              </div>
+              <div class="kpi-footer">
+                <div class="kpi-row">
+                  <span style="color:var(--text-muted);">Rasio Serapan Dana:</span>
+                  <span id="kpi-ratio-val" class="mono fw-bold">78,4%</span>
+                </div>
+                <div class="kpi-row">
+                  <span style="color:var(--text-muted);">Frekuensi Keluar:</span>
+                  <span id="kpi-out-count" class="fw-bold text-rose">55 Transaksi</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="kpi-top">
+                <div>
+                  <div class="kpi-title">Saldo Akhir Kas Tunai</div>
+                  <div id="kpi-tunai-val" class="kpi-value mono text-emerald">Rp 13.571.948</div>
+                </div>
+                <div class="icon-box" style="background:var(--amber-soft);color:var(--amber);">◈</div>
+              </div>
+              <div class="kpi-footer">
+                <div class="kpi-row">
+                  <span style="color:var(--text-muted);">Piutang Pompa RT 04:</span>
+                  <span id="kpi-hutang-val" class="mono fw-bold text-amber">Rp 7.500.000</span>
+                </div>
+                <div class="kpi-row">
+                  <span style="color:var(--text-muted);">Transfer EXTDUS:</span>
+                  <span id="kpi-extdus-val" class="mono fw-bold text-sky">Rp 5.700.000</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2 Grafik SVG Interaktif Bawaan -->
+          <div class="charts-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 id="overview-bar-title">Arus Kas Bulanan (Pemasukan vs Pengeluaran)</h3>
+                  <p>Grafik interaktif per bulan pada periode aktif (arahkan kursor pada batang untuk detail)</p>
+                </div>
+                <div style="display:flex;gap:12px;font-size:11px;font-weight:700;">
+                  <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#059669;display:inline-block;"></span>Pemasukan</span>
+                  <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#e11d48;display:inline-block;"></span>Pengeluaran</span>
+                </div>
+              </div>
+              <div id="svg-monthly-chart" style="width:100%;min-height:260px;"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Proporsi Belanja Per Bidang</h3>
+                  <p>Distribusi pengeluaran berdasarkan 9 kode bidang</p>
+                </div>
+              </div>
+              <div id="svg-donut-chart" style="width:100%;min-height:260px;"></div>
+            </div>
+          </div>
+
+          <!-- Tabel Ringkasan 9 Bidang di Tab Overview -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Ringkasan Rekapitulasi 9 Bidang (Buku Kas Master)</h3>
+                <p>Klik tombol di kanan untuk membuka rekonsiliasi audit & rincian per bidang</p>
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="switchTab('bidang')">Lihat Detail Per Bidang →</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Kode</th>
+                    <th>Nama Bidang / Grup</th>
+                    <th class="text-center">Jml Tx</th>
+                    <th class="text-right">Pemasukan</th>
+                    <th class="text-right">Pengeluaran</th>
+                    <th class="text-right">Selisih Neto</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-bidang-tbody"></tbody>
+                <tfoot id="overview-bidang-tfoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 2: BUKU KAS MASTER (CRUD LENGKAP)
+             =============================================================== -->
+        <section id="tab-master" class="tab-panel">
+          <div id="master-readonly-banner" class="alert-amber" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+            <div>
+              <strong>Mode Tampilan Publik (Read-Only):</strong> Warga dan auditor dapat memeriksa seluruh transaksi dan mengekspor CSV secara bebas. Untuk melakukan input, edit, hapus data, atau import Excel serentak, silakan login sebagai Bendahara.
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openModal('modal-login')">🔐 Login Bendahara</button>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="card-header" style="margin-bottom:0;">
+              <div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                  <h3 id="master-heading">Buku Kas Master Dusun Sejo (Sheet: Master)</h3>
+                  <span id="save-indicator" class="badge" style="background:var(--emerald-soft);color:var(--emerald-dark);border-color:var(--emerald-border);">● Tersimpan Otomatis</span>
+                </div>
+                <p>Kelola seluruh transaksi: Tambah, Edit Cepat (Inline) atau Modal, Import Excel Serentak, Simpan, & Hapus</p>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <button type="button" class="btn btn-sky treasurer-only" onclick="requireTreasurer(openImportExcelModal)">📥 Import Excel Serentak</button>
+                <button type="button" class="btn btn-secondary treasurer-only" onclick="requireTreasurer(manualSave)">💾 Simpan Data</button>
+                <button type="button" class="btn btn-secondary" onclick="exportCSV()">⬇ Export CSV</button>
+                <button type="button" class="btn btn-danger treasurer-only" onclick="requireTreasurer(openClearAllModal)">🗑 Hapus Semua Data</button>
+                <button type="button" class="btn btn-amber treasurer-only" onclick="requireTreasurer(function(){ openModal('modal-reset'); })">↺ Reset Excel</button>
+                <button type="button" class="btn btn-primary treasurer-only" onclick="requireTreasurer(function(){ openModal('modal-add-tx'); })">+ Tambah Transaksi</button>
+              </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="four-col-grid" style="padding-top:12px;border-top:1px solid var(--border);">
+              <div>
+                <input type="text" id="master-search" class="input" placeholder="Cari keterangan / user / no..." oninput="renderMasterTable()" />
+              </div>
+              <div>
+                <select id="master-filter-month" class="select" onchange="renderMasterTable()">
+                  <option value="ALL">Semua Bulan dalam Periode</option>
+                </select>
+              </div>
+              <div>
+                <select id="master-filter-group" class="select" onchange="renderMasterTable()">
+                  <option value="ALL">Semua Kode Bidang (9 Grup)</option>
+                  <option value="DSN">DSN — Dusun</option>
+                  <option value="PMS">PMS — Pokmas</option>
+                  <option value="RT">RT — Rukun Tetangga</option>
+                  <option value="PBGN">PBGN — Pembangunan</option>
+                  <option value="MKM">MKM — Makam</option>
+                  <option value="PYD">PYD — Posyandu</option>
+                  <option value="KRT">KRT — Karang Taruna</option>
+                  <option value="RW">RW — Rukun Warga</option>
+                  <option value="KSN">KSN — Kepala Dusun</option>
+                </select>
+              </div>
+              <div>
+                <select id="master-filter-type" class="select" onchange="renderMasterTable()">
+                  <option value="ALL">Semua Arus (Masuk & Keluar)</option>
+                  <option value="MASUK">Pemasukan Saja (+)</option>
+                  <option value="KELUAR">Pengeluaran Saja (-)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:0;overflow:hidden;">
+            <div style="padding:12px 16px;background:var(--bg-subtle);border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12px;">
+              <span id="master-status-text" class="fw-bold" style="color:var(--text-muted);">Menampilkan 63 transaksi</span>
+              <div style="display:flex;flex-wrap:wrap;gap:14px;">
+                <span>Saldo Awal Periode: <strong id="master-awal-text" class="mono">Rp 0</strong></span>
+                <span>Masuk (Filter): <strong id="master-in-text" class="mono text-emerald">Rp 62.834.128</strong></span>
+                <span>Keluar (Filter): <strong id="master-out-text" class="mono text-rose">Rp 49.262.180</strong></span>
+              </div>
+            </div>
+
+            <div class="table-wrap table-scroll-y" style="border:none;border-radius:0;">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="text-center" style="width:54px;">NO</th>
+                    <th>TANGGAL</th>
+                    <th style="min-width:250px;">KETERANGAN</th>
+                    <th class="text-center">GRUP</th>
+                    <th>USER</th>
+                    <th class="text-right">MASUK</th>
+                    <th class="text-right">KELUAR</th>
+                    <th class="text-right" style="background:var(--emerald-soft);color:var(--emerald-dark);">SALDO BERJALAN</th>
+                    <th class="text-center treasurer-only" style="min-width:165px;display:table-cell;" id="master-th-aksi">AKSI</th>
+                  </tr>
+                </thead>
+                <tbody id="master-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 3: REKAP BULANAN
+             =============================================================== -->
+        <section id="tab-bulanan" class="tab-panel">
+          <div class="three-col-grid">
+            <div class="card">
+              <div class="kpi-title">Rata-Rata Pemasukan / Bulan Aktif</div>
+              <div id="bulanan-avg-in" class="kpi-value mono text-emerald">Rp 0</div>
+              <div id="bulanan-avg-note" style="font-size:11px;color:var(--text-muted);margin-top:4px;">Dihitung dari bulan aktif</div>
+            </div>
+            <div class="card">
+              <div class="kpi-title">Rata-Rata Pengeluaran / Bulan Aktif</div>
+              <div id="bulanan-avg-out" class="kpi-value mono text-rose">Rp 0</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Realisasi operasional bulanan</div>
+            </div>
+            <div class="card">
+              <div class="kpi-title">Surplus / Defisit Rata-Rata / Bulan</div>
+              <div id="bulanan-avg-net" class="kpi-value mono">Rp 0</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Selisih bersih masuk vs keluar</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Rekapitulasi Kas Per Bulan (Sheet: Bulanan)</h3>
+                <p>Klik baris bulan untuk melihat daftar rincian transaksi pada bulan tersebut</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Bulan</th>
+                    <th class="text-center">Jml Tx</th>
+                    <th class="text-right">Saldo Awal</th>
+                    <th class="text-right">Pemasukan</th>
+                    <th class="text-right">Pengeluaran</th>
+                    <th class="text-right">Saldo Akhir</th>
+                    <th class="text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="bulanan-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 id="bulanan-detail-title">Rincian Transaksi Bulan Terpilih</h3>
+                <p>Seluruh transaksi masuk dan keluar pada bulan yang dipilih</p>
+              </div>
+              <span id="bulanan-detail-badge" class="badge mono" style="background:var(--emerald-soft);color:var(--emerald-dark);">0 Transaksi</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="text-center" style="width:54px;">NO</th>
+                    <th>TANGGAL</th>
+                    <th>KETERANGAN</th>
+                    <th class="text-center">GRUP</th>
+                    <th>USER</th>
+                    <th class="text-right">MASUK</th>
+                    <th class="text-right">KELUAR</th>
+                  </tr>
+                </thead>
+                <tbody id="bulanan-detail-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 4: PER BIDANG / GRUP (9 BIDANG + MODE AUDIT EXCEL)
+             =============================================================== -->
+        <section id="tab-bidang" class="tab-panel">
+          <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <h3 style="font-size:16px;font-weight:800;">Rekapitulasi & Rincian Per Bidang (9 Kode Grup)</h3>
+              <p style="font-size:12px;color:var(--text-muted);">Klik kartu bidang di bawah atau gunakan tombol mode audit untuk membandingkan dengan sheet Excel</p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;background:var(--bg-subtle);padding:5px;border-radius:12px;border:1px solid var(--border);">
+              <button type="button" id="mode-btn-master" class="btn btn-primary btn-sm" onclick="setFieldMode('MASTER')">Buku Kas Master (Rp 49.262.180)</button>
+              <button type="button" id="mode-btn-excel" class="btn btn-secondary btn-sm" onclick="setFieldMode('EXCEL_SHEET')">Tabel Sheet Bidang Excel (Rp 49.146.180)</button>
+            </div>
+          </div>
+
+          <!-- 9 Kartu Bidang Interaktif -->
+          <div id="bidang-cards-container" class="bidang-cards-grid"></div>
+
+          <!-- Grafik Batang Per Bidang & Tabel Rekap 9 Bidang -->
+          <div class="charts-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Komparasi Pemasukan vs Pengeluaran Per Bidang</h3>
+                  <p>Perbandingan anggaran 9 bidang Dusun Sejo</p>
+                </div>
+              </div>
+              <div id="svg-bidang-chart" style="width:100%;min-height:260px;"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Tabel Rekapitulasi 9 Bidang</h3>
+                  <p>Klik baris untuk memfilter tabel rincian di bawah</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Bidang</th>
+                      <th class="text-center">Tx</th>
+                      <th class="text-right">Masuk</th>
+                      <th class="text-right">Keluar</th>
+                      <th class="text-right">Porsi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bidang-rekap-tbody"></tbody>
+                  <tfoot id="bidang-rekap-tfoot"></tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-tab Filter Bidang -->
+          <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+              <span class="field-label" style="margin:0;">Filter Transaksi Bidang:</span>
+              <span id="bidang-active-pill" class="badge" style="background:var(--emerald-soft);color:var(--emerald-dark);border-color:var(--emerald-border);">Menampilkan: Semua Bidang (ALL)</span>
+            </div>
+            <div id="bidang-filter-pills" class="preset-pills"></div>
+          </div>
+
+          <!-- Catatan Audit Rekonsiliasi -->
+          <div id="bidang-audit-box" class="alert-amber" style="display:none;"></div>
+
+          <!-- 3 Kartu Ringkasan Bidang Terpilih -->
+          <div id="bidang-selected-kpis" class="three-col-grid"></div>
+
+          <!-- Tabel Rincian Transaksi Bidang Terpilih -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 id="bidang-detail-heading">Rincian Transaksi Per Bidang</h3>
+                <p id="bidang-detail-sub">Menampilkan rincian arus kas bidang terpilih</p>
+              </div>
+            </div>
+            <div class="table-wrap table-scroll-y">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="text-center" style="width:54px;">NO</th>
+                    <th>TANGGAL</th>
+                    <th>KETERANGAN</th>
+                    <th class="text-center">BIDANG</th>
+                    <th>USER</th>
+                    <th class="text-right">MASUK</th>
+                    <th class="text-right">KELUAR</th>
+                    <th class="text-right" style="background:var(--emerald-soft);color:var(--emerald-dark);">SALDO BIDANG</th>
+                  </tr>
+                </thead>
+                <tbody id="bidang-detail-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 5: HUTANG, TRANSFER EXTDUS & TALI ASIH
+             =============================================================== -->
+        <section id="tab-hutang" class="tab-panel">
+          <div class="two-col-grid">
+            <!-- Hutang Pompa Air RT 04 -->
+            <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+              <div class="card-header" style="margin-bottom:0;">
+                <div>
+                  <span style="font-size:10px;font-weight:800;color:#b45309;text-transform:uppercase;">Sheet: HUTANG (RT 04 • FAUZY)</span>
+                  <h3>Pinjaman Pompa Air RT 04</h3>
+                </div>
+                <button type="button" class="btn btn-amber btn-sm treasurer-only" onclick="requireTreasurer(function(){ openModal('modal-installment'); })">+ Catat Angsuran</button>
+              </div>
+
+              <div class="three-col-grid">
+                <div style="padding:10px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border);text-align:center;">
+                  <div style="font-size:10px;font-weight:700;color:var(--text-muted);">TOTAL PINJAMAN</div>
+                  <div id="hutang-kredit-val" class="mono fw-bold" style="font-size:13px;margin-top:3px;">Rp 10.000.000</div>
+                </div>
+                <div style="padding:10px;border-radius:10px;background:var(--emerald-soft);border:1px solid var(--emerald-border);text-align:center;">
+                  <div style="font-size:10px;font-weight:700;color:var(--emerald-dark);">TOTAL ANGSURAN</div>
+                  <div id="hutang-debet-val" class="mono fw-bold text-emerald" style="font-size:13px;margin-top:3px;">Rp 2.500.000</div>
+                </div>
+                <div style="padding:10px;border-radius:10px;background:var(--amber-soft);border:1px solid var(--amber-border);text-align:center;">
+                  <div style="font-size:10px;font-weight:700;color:#b45309;">SISA HUTANG</div>
+                  <div id="hutang-sisa-val" class="mono fw-bold text-amber" style="font-size:13px;margin-top:3px;">Rp 7.500.000</div>
+                </div>
+              </div>
+
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:5px;">
+                  <span id="hutang-pct-text">Progres Pelunasan (25,0%)</span>
+                  <span id="hutang-frac-text" class="mono">Rp 2.500.000 / Rp 10.000.000</span>
+                </div>
+                <div class="progress-track">
+                  <div id="hutang-bar" class="progress-fill" style="width:25%;"></div>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="text-center">No</th>
+                      <th>Tanggal</th>
+                      <th>Keterangan</th>
+                      <th class="text-right">Kredit</th>
+                      <th class="text-right">Debet</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hutang-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Transfer Lain-Lain EXTDUS -->
+            <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+              <div class="card-header" style="margin-bottom:0;">
+                <div>
+                  <span style="font-size:10px;font-weight:800;color:#0369a1;text-transform:uppercase;">Sheet: LAIN2 (Grup: EXTDUS)</span>
+                  <h3>Dana Masuk by Transfer Lain-Lain</h3>
+                </div>
+                <button type="button" class="btn btn-sky btn-sm treasurer-only" onclick="requireTreasurer(function(){ openModal('modal-add-lain2'); })">+ Tambah Transfer</button>
+              </div>
+
+              <div style="padding:10px 14px;border-radius:10px;background:var(--sky-soft);border:1px solid var(--sky-border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+                <div>
+                  <div id="lain2-sub-label" style="font-size:11px;color:#0369a1;font-weight:700;">Total Transfer (Periode Aktif)</div>
+                  <div id="lain2-total-val" class="mono fw-bold text-sky" style="font-size:17px;">Rp 5.700.000</div>
+                </div>
+                <label style="font-size:11px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input type="checkbox" id="lain2-filter-toggle" checked onchange="renderHutangTab()" />
+                  <span>Ikuti Filter Periode</span>
+                </label>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="text-center">No</th>
+                      <th>Tanggal</th>
+                      <th>Keterangan Partisipasi</th>
+                      <th class="text-center">Grup</th>
+                      <th class="text-right">Masuk</th>
+                    </tr>
+                  </thead>
+                  <tbody id="lain2-tbody"></tbody>
+                  <tfoot>
+                    <tr>
+                      <td colspan="4" class="text-right">TOTAL DANA TRANSFER EXTDUS</td>
+                      <td id="lain2-tfoot-val" class="mono text-right text-sky">Rp 5.700.000</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 6: LAPORAN RESMI SIAP CETAK
+             =============================================================== -->
+        <section id="tab-laporan" class="tab-panel">
+          <div class="card no-print" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" id="rep-mode-master" class="btn btn-primary btn-sm" onclick="setFieldMode('MASTER')">Mode Buku Kas Master</button>
+              <button type="button" id="rep-mode-excel" class="btn btn-secondary btn-sm" onclick="setFieldMode('EXCEL_SHEET')">Mode Tabel Sheet Excel</button>
+            </div>
+            <button type="button" class="btn btn-dark" onclick="window.print()">🖨️ Cetak / Simpan PDF Laporan</button>
+          </div>
+
+          <div id="printable-report" class="report-sheet">
+            <div class="report-kop">
+              <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--emerald-dark);">Pemerintah Desa • Wilayah Dusun Sejo</div>
+              <h2 id="rep-title" style="font-size:18px;font-weight:800;margin:4px 0;">LAPORAN KAS DUSUN SEJO PERIODE JULI 2026 – JULI 2027 (SEMUA DATA)</h2>
+              <p id="rep-subtitle" style="font-size:12px;color:var(--text-muted);">Pertanggungjawaban Keuangan Kas Dusun Sejo</p>
+            </div>
+
+            <div class="three-col-grid" style="font-size:12px;">
+              <div style="padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-subtle);">
+                <span style="color:var(--text-muted);display:block;">Saldo Awal Sebelum Periode</span>
+                <strong id="rep-awal" class="mono" style="font-size:14px;">Rp 0</strong>
+              </div>
+              <div style="padding:12px;border-radius:10px;border:1px solid var(--emerald-border);background:var(--emerald-soft);">
+                <span style="color:var(--emerald-dark);display:block;">Total Kas Dana Masuk</span>
+                <strong id="rep-masuk" class="mono text-emerald" style="font-size:14px;">Rp 62.834.128</strong>
+              </div>
+              <div style="padding:12px;border-radius:10px;border:1px solid var(--rose-border);background:var(--rose-soft);">
+                <span style="color:var(--rose-dark);display:block;">Total Kas Dana Keluar</span>
+                <strong id="rep-keluar" class="mono text-rose" style="font-size:14px;">Rp 49.262.180</strong>
+              </div>
+              <div style="padding:12px;border-radius:10px;background:#0f172a;color:#ffffff;">
+                <span style="color:#94a3b8;display:block;">Jumlah Keseluruhan Saldo Dusun</span>
+                <strong id="rep-total-all" class="mono" style="font-size:14px;color:#6ee7b7;">Rp 80.248.324</strong>
+              </div>
+              <div style="padding:12px;border-radius:10px;border:1px solid var(--amber-border);background:var(--amber-soft);">
+                <span style="color:#b45309;display:block;">Sisa Piutang Pompa RT 04</span>
+                <strong id="rep-hutang" class="mono text-amber" style="font-size:14px;">Rp 7.500.000</strong>
+              </div>
+              <div style="padding:12px;border-radius:10px;border:1px solid var(--sky-border);background:var(--sky-soft);">
+                <span style="color:#0369a1;display:block;">Dana Transfer EXTDUS</span>
+                <strong id="rep-extdus" class="mono text-sky" style="font-size:14px;">Rp 5.700.000</strong>
+              </div>
+            </div>
+
+            <div class="two-col-grid">
+              <div>
+                <h4 style="font-size:13px;font-weight:800;margin-bottom:8px;">I. Rincian Pemasukan Kas Per Bidang</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Kode</th>
+                        <th>Bidang</th>
+                        <th class="text-center">Tx</th>
+                        <th class="text-right">Jumlah</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rep-in-tbody"></tbody>
+                    <tfoot>
+                      <tr>
+                        <td colspan="3" class="text-right">TOTAL PEMASUKAN</td>
+                        <td id="rep-in-total" class="mono text-right text-emerald">Rp 62.834.128</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h4 id="rep-out-heading" style="font-size:13px;font-weight:800;margin-bottom:8px;">II. Rincian Pengeluaran Kas Per Bidang</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Kode</th>
+                        <th>Bidang</th>
+                        <th class="text-center">Tx</th>
+                        <th class="text-right">Jumlah</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rep-out-tbody"></tbody>
+                    <tfoot>
+                      <tr>
+                        <td colspan="3" class="text-right">TOTAL PENGELUARAN</td>
+                        <td id="rep-out-total" class="mono text-right text-rose">Rp 49.262.180</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="two-col-grid">
+              <div>
+                <h4 style="font-size:13px;font-weight:800;margin-bottom:8px;">III. Posisi Saldo Tunai, Rekening BCA & Piutang</h4>
+                <div class="table-wrap">
+                  <table>
+                    <tbody>
+                      <tr>
+                        <td>Saldo Rekening Bank BCA (per 31 Okt 2026)</td>
+                        <td id="rep-pos-bca" class="mono text-right fw-bold">Rp 66.676.376</td>
+                      </tr>
+                      <tr>
+                        <td>Saldo Akhir Kas Tunai Dusun</td>
+                        <td id="rep-pos-tunai" class="mono text-right fw-bold">Rp 13.571.948</td>
+                      </tr>
+                      <tr style="background:#0f172a;color:#ffffff;">
+                        <td class="fw-bold">JUMLAH KESELURUHAN SALDO DUSUN SEJO</td>
+                        <td id="rep-pos-total" class="mono text-right fw-bold" style="color:#6ee7b7;">Rp 80.248.324</td>
+                      </tr>
+                      <tr>
+                        <td id="rep-pos-hutang-desc">Pinjaman Pompa Air RT 04 (Kredit Rp 10.000.000 | Angsuran Rp 2.500.000)</td>
+                        <td id="rep-pos-hutang-sisa" class="mono text-right fw-bold text-amber">Rp 7.500.000</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h4 style="font-size:13px;font-weight:800;margin-bottom:8px;">IV. Lain-Lain (Dana Masuk Transfer EXTDUS)</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th class="text-center">No</th>
+                        <th>Tanggal</th>
+                        <th>Keterangan</th>
+                        <th class="text-right">Jumlah</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rep-lain2-tbody"></tbody>
+                    <tfoot>
+                      <tr>
+                        <td colspan="3" class="text-right">TOTAL TRANSFER EXTDUS</td>
+                        <td id="rep-lain2-total" class="mono text-right text-sky">Rp 5.700.000</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="sign-grid">
+              <div>
+                <div>Mengetahui,<br /><strong>Kepala Dusun / Ketua RW Sejo</strong></div>
+                <div class="sign-space"></div>
+                <div class="fw-bold" style="text-decoration:underline;">( KASUN / RW DUSUN SEJO )</div>
+              </div>
+              <div>
+                <div><span id="rep-sign-place">Dusun Sejo</span><br /><strong>Bendahara Kas Dusun Sejo</strong></div>
+                <div class="sign-space"></div>
+                <div class="fw-bold" style="text-decoration:underline;">( BENDAHARA DUSUN SEJO )</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODALS (LOGIN BENDAHARA, IMPORT EXCEL SERENTAK, TAMBAH, EDIT, HAPUS, DLL)
+       ===================================================================== -->
+
+  <!-- Modal Login Bendahara -->
+  <div id="modal-login" class="modal-overlay no-print">
+    <div class="modal-box" style="max-width:410px;">
+      <div class="modal-head">
+        <h4>🔐 Login Bendahara Kas Dusun Sejo</h4>
+        <button type="button" class="modal-close" onclick="closeModal('modal-login')">✕</button>
+      </div>
+      <form id="form-login" class="modal-body" onsubmit="handleTreasurerLogin(event)" autocomplete="off">
+        <div style="padding:10px 12px;border-radius:10px;background:var(--sky-soft);border:1px solid var(--sky-border);color:#0369a1;font-size:11.5px;">
+          Akses input, edit, simpan, hapus data, dan import Excel serentak hanya diperbolehkan bagi Bendahara Dusun Sejo.
+        </div>
+        <div>
+          <label class="field-label" for="login-username">Username Bendahara</label>
+          <input type="text" id="login-username" class="input fw-bold" placeholder="Masukkan username..." required />
+        </div>
+        <div>
+          <label class="field-label" for="login-password">Password</label>
+          <input type="password" id="login-password" class="input fw-bold" placeholder="Masukkan password..." required />
+        </div>
+        <div id="login-error-box" style="display:none;padding:8px 12px;border-radius:8px;background:var(--rose-soft);border:1px solid var(--rose-border);color:var(--rose-dark);font-size:11.5px;font-weight:700;"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-login')">Batal</button>
+          <button type="submit" class="btn btn-primary">Masuk Sebagai Bendahara</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Import Excel Serentak (.xlsx / .csv) -->
+  <div id="modal-import-excel" class="modal-overlay no-print">
+    <div class="modal-box" style="max-width:580px;">
+      <div class="modal-head" style="background:#0369a1;">
+        <h4>📥 Import / Input File Excel Serentak (.xlsx / .csv)</h4>
+        <button type="button" class="modal-close" onclick="closeModal('modal-import-excel')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+          <span style="font-size:12px;color:var(--text-muted);">Unggah file <strong>Kas Dusun Sejo.xlsx</strong> atau template CSV untuk memperbarui data secara massal.</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="downloadExcelTemplateCSV()">⬇ Download Template CSV</button>
+        </div>
+
+        <div id="excel-dropzone" class="dropzone-area" onclick="document.getElementById('input-excel-file').click()" ondragover="handleExcelDragOver(event)" ondragleave="handleExcelDragLeave(event)" ondrop="handleExcelDrop(event)">
+          <input type="file" id="input-excel-file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelFileSelect(event)" />
+          <div style="font-size:24px;margin-bottom:6px;">📊</div>
+          <div class="fw-bold" style="font-size:13px;">Klik untuk memilih file Excel (.xlsx / .csv) atau seret file ke sini</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Mendukung pembacaan sheet <strong>Master</strong>, <strong>HUTANG</strong>, <strong>LAIN2</strong>, & <strong>Saldo BCA</strong> secara otomatis</div>
+        </div>
+
+        <div id="excel-preview-panel" style="display:none;flex-direction:column;gap:10px;padding:12px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-strong);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong id="excel-file-name" style="font-size:12px;color:#0369a1;">File: -</strong>
+            <span id="excel-parsed-badge" class="badge" style="background:var(--emerald-soft);color:var(--emerald-dark);border-color:var(--emerald-border);">0 Baris Terbaca</span>
+          </div>
+
+          <div class="three-col-grid" style="gap:8px;">
+            <div style="background:#fff;padding:8px;border-radius:8px;border:1px solid var(--border);">
+              <div style="font-size:10px;color:var(--text-muted);font-weight:700;">TOTAL MASUK</div>
+              <div id="excel-prev-in" class="mono fw-bold text-emerald" style="font-size:12px;">Rp 0</div>
+            </div>
+            <div style="background:#fff;padding:8px;border-radius:8px;border:1px solid var(--border);">
+              <div style="font-size:10px;color:var(--text-muted);font-weight:700;">TOTAL KELUAR</div>
+              <div id="excel-prev-out" class="mono fw-bold text-rose" style="font-size:12px;">Rp 0</div>
+            </div>
+            <div style="background:#fff;padding:8px;border-radius:8px;border:1px solid var(--border);">
+              <div style="font-size:10px;color:var(--text-muted);font-weight:700;">SALDO AKHIR KAS</div>
+              <div id="excel-prev-bal" class="mono fw-bold" style="font-size:12px;">Rp 0</div>
+            </div>
+          </div>
+
+          <div id="excel-extra-sheets-info" style="font-size:11px;color:var(--text-muted);"></div>
+
+          <div style="display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid var(--border);">
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+              <input type="radio" name="excel-import-mode" value="REPLACE" checked />
+              <span><strong>Timpa Semua Data (Ganti Serentak)</strong> — Mengganti seluruh isi Buku Kas Master dengan file ini</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+              <input type="radio" name="excel-import-mode" value="APPEND" />
+              <span><strong>Tambahkan ke Data yang Ada</strong> — Menyisipkan baris baru setelah nomor transaksi terakhir</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-import-excel')">Batal</button>
+          <button type="button" id="btn-apply-excel" class="btn btn-primary" disabled onclick="applyImportedExcelData()">✓ Terapkan Data Excel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Transaksi -->
+  <div id="modal-add-tx" class="modal-overlay no-print">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h4>Tambah Transaksi Buku Kas Master</h4>
+        <button type="button" class="modal-close" onclick="closeModal('modal-add-tx')">✕</button>
+      </div>
+      <form id="form-add-tx" class="modal-body" onsubmit="handleAddTx(event)">
+        <div class="two-col-grid" style="gap:10px;">
+          <div>
+            <label class="field-label">Tanggal</label>
+            <input type="date" id="add-tx-tgl" class="input mono" value="2026-11-22" required />
+          </div>
+          <div>
+            <label class="field-label">Kode Bidang / Grup</label>
+            <select id="add-tx-grup" class="select" required>
+              <option value="DSN">DSN — Dusun</option>
+              <option value="PMS">PMS — Pokmas</option>
+              <option value="RT">RT — Rukun Tetangga</option>
+              <option value="PBGN">PBGN — Pembangunan</option>
+              <option value="MKM">MKM — Makam</option>
+              <option value="PYD">PYD — Posyandu</option>
+              <option value="KRT">KRT — Karang Taruna</option>
+              <option value="RW">RW — Rukun Warga</option>
+              <option value="KSN">KSN — Kepala Dusun</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Keterangan Transaksi</label>
+          <input type="text" id="add-tx-ket" class="input" placeholder="Contoh: SETORAN IURAN KAS DUSUN" required />
+        </div>
+        <div>
+          <label class="field-label">User / Penanggung Jawab</label>
+          <input type="text" id="add-tx-user" class="input" placeholder="Contoh: BENDAHARA" required />
+        </div>
+        <div class="two-col-grid" style="gap:10px;">
+          <div>
+            <label class="field-label">Jenis Arus Kas</label>
+            <select id="add-tx-jenis" class="select">
+              <option value="MASUK">Pemasukan (+)</option>
+              <option value="KELUAR">Pengeluaran (-)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Nominal (Rp)</label>
+            <input type="number" id="add-tx-nominal" class="input mono" min="1" step="1" placeholder="500000" required />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-add-tx')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Transaksi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Edit Transaksi Lengkap -->
+  <div id="modal-edit-tx" class="modal-overlay no-print">
+    <div class="modal-box">
+      <div class="modal-head" style="background:#0369a1;">
+        <h4>Edit Transaksi Buku Kas Master</h4>
+        <button type="button" class="modal-close" onclick="closeModal('modal-edit-tx')">✕</button>
+      </div>
+      <form class="modal-body" onsubmit="handleEditTxModal(event)">
+        <input type="hidden" id="edit-tx-idx" />
+        <div class="three-col-grid" style="gap:10px;">
+          <div>
+            <label class="field-label">No. Bukti</label>
+            <input type="number" id="edit-tx-no" class="input mono" min="1" required />
+          </div>
+          <div>
+            <label class="field-label">Tanggal</label>
+            <input type="date" id="edit-tx-tgl" class="input mono" required />
+          </div>
+          <div>
+            <label class="field-label">Kode Bidang</label>
+            <select id="edit-tx-grup" class="select" required>
+              <option value="DSN">DSN — Dusun</option>
+              <option value="PMS">PMS — Pokmas</option>
+              <option value="RT">RT — Rukun Tetangga</option>
+              <option value="PBGN">PBGN — Pembangunan</option>
+              <option value="MKM">MKM — Makam</option>
+              <option value="PYD">PYD — Posyandu</option>
+              <option value="KRT">KRT — Karang Taruna</option>
+              <option value="RW">RW — Rukun Warga</option>
+              <option value="KSN">KSN — Kepala Dusun</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Keterangan Transaksi</label>
+          <input type="text" id="edit-tx-ket" class="input" required />
+        </div>
+        <div>
+          <label class="field-label">User / Penanggung Jawab</label>
+          <input type="text" id="edit-tx-user" class="input" required />
+        </div>
+        <div class="two-col-grid" style="gap:10px;">
+          <div>
+            <label class="field-label">Jenis Arus Kas</label>
+            <select id="edit-tx-jenis" class="select">
+              <option value="MASUK">Pemasukan (+)</option>
+              <option value="KELUAR">Pengeluaran (-)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Nominal (Rp)</label>
+            <input type="number" id="edit-tx-nominal" class="input mono" min="0" step="1" required />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-edit-tx')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Hapus Per Baris -->
+  <div id="modal-delete-tx" class="modal-overlay no-print">
+    <div class="modal-box">
+      <div class="modal-head" style="background:var(--rose-dark);">
+        <h4>Konfirmasi Hapus Transaksi</h4>
+        <button type="button" class="modal-close" onclick="closeModal('modal-delete-tx')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="delete-tx-idx" />
+        <p>Apakah Anda yakin ingin menghapus transaksi berikut? Seluruh saldo berjalan akan dihitung ulang otomatis.</p>
+        <div id="delete-tx-info" style="padding:12px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border);font-size:12px;"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-delete-tx')">Batal</button>
+          <button type="button" class="btn btn-danger-solid" onclick="confirmDeleteTx()">Ya, Hapus Transaksi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Hapus Semua Data -->
+  <div id="modal-clear-all" class="modal-overlay no-print">
+    <div class="modal-box">
+      <div class="modal-head" style="background:var(--rose-dark);">
+        <h4>Hapus Semua Data Pembukuan</h4>
+        <button type="button" class="modal-close" onclick="closeModal('modal-clear-all')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>Pilih cakupan data yang ingin dihapus. Anda dapat memulihkan 100% data asli kapan saja melalui tombol <strong>Reset Excel</strong>.</p>
+        <label style="display:flex;gap:8px;align-items:flex-start;padding:10px;border-radius:10px;border:1px solid var(--border);cursor:pointer;">
+          <input type="radio" name="clear-scope" value="MASTER_ONLY" checked style="margin-top:3px;" />
+          <div>
+            <strong>Kosongkan Transaksi Buku Kas Master Saja</strong>
+            <div style="font-size:11px;color:var(--text-muted);">Menghapus semua baris di Buku Kas Master (menjadi 0 transaksi) untuk mulai pencatatan baru dari nol.</div>
+          </div>
+        </label>
+        <label style="display:flex;gap:8px;align-items:flex-start;padding:10px;border-radius:10px;border:1px solid var(--border);cursor:pointer;">
+          <input type="radio" name="clear-scope" value="ALL_DATA" style="margin-top:3px;" />
+          <div>
+            <strong>Hapus Seluruh Data (Master, Saldo BCA, Hutang & EXTDUS)</strong>
+            <div style="font-size:11px;color:var(--text-muted);">Mengosongkan seluruh transaksi kas, Saldo BCA ke Rp 0, serta catatan Hutang & Transfer EXTDUS.</div>
+          </div>
+        </label>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-clear-all')">Batal</button>
+          <button type="button" class="btn btn-danger-solid" onclick="confirmClearAll()">Ya, Hapus Semua Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Edit Saldo BCA -->
+  <div id="modal-edit-bca" class="modal-overlay no-print">
+    <div class="modal-box" style="max-width:400px;">
+      <div class="modal-head">
+        <h4>Edit Saldo Rekening Bank BCA</h4>
+        <button type="button" class="modal-close" onclick="closeModal('modal-edit-bca')">✕</button>
+      </div>
+      <form class="modal-body" onsubmit="handleEditBca(event)">
+        <div>
+          <label class="field-label">Saldo Rekening BCA Dusun Sejo (Rp)</label>
+          <input type="number" id="input-bca-amount" class="input mono fw-bold" min="0" step="1" required />
+          <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Nilai default Excel (31 Oktober 2026): Rp 66.676.376</div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-edit-bca')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Saldo BCA</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Catat Angsuran Hutang -->
+  <div id="modal-installment" class="modal-overlay no-print">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-head" style="background:#92400e;">
+        <h4>Catat Angsuran Pompa Air RT 04</h4>
+        <button type="button" class="modal-close" onclick="closeModal('modal-installment')">✕</button>
+      </div>
+      <form class="modal-body" onsubmit="handleAddInstallment(event)">
+        <div>
+          <label class="field-label">Tanggal Angsuran</label>
+          <input type="date" id="inst-tgl" class="input mono" value="2026-11-22" required />
+        </div>
+        <div>
+          <label class="field-label">Keterangan</label>
+          <input type="text" id="inst-ket" class="input" value="DEBET ANGSURAN KE-5 POMPA AIR RT 04" required />
+        </div>
+        <div>
+          <label class="field-label">Nominal Angsuran (Rp)</label>
+          <input type="number" id="inst-nominal" class="input mono" min="1" step="1" placeholder="1000000" required />
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-installment')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Angsuran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Transfer EXTDUS -->
+  <div id="modal-add-lain2" class="modal-overlay no-print">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-head" style="background:#0369a1;">
+        <h4>Tambah Transfer Lain-Lain (EXTDUS)</h4>
+        <button type="button" class="modal-close" onclick="closeModal('modal-add-lain2')">✕</button>
+      </div>
+      <form class="modal-body" onsubmit="handleAddLain2(event)">
+        <div>
+          <label class="field-label">Tanggal Transfer</label>
+          <input type="date" id="l2-tgl" class="input mono" value="2026-11-22" required />
+        </div>
+        <div>
+          <label class="field-label">Keterangan / Sumber Partisipasi</label>
+          <input type="text" id="l2-ket" class="input" placeholder="Contoh: PARTISIPASI GUDANG DESEMBER 2026" required />
+        </div>
+        <div>
+          <label class="field-label">Nominal Masuk (Rp)</label>
+          <input type="number" id="l2-nominal" class="input mono" min="1" step="1" placeholder="1000000" required />
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-add-lain2')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Transfer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Reset Excel Asli -->
+  <div id="modal-reset" class="modal-overlay no-print">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-head">
+        <h4>Reset ke Data Excel Asli?</h4>
+        <button type="button" class="modal-close" onclick="closeModal('modal-reset')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>Seluruh perubahan akan dikembalikan 100% sesuai file <strong>Kas Dusun Sejo.xlsx</strong> (63 transaksi Master, Saldo BCA Rp 66.676.376, Hutang RT 04, dan Transfer EXTDUS).</p>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-reset')">Batal</button>
+          <button type="button" class="btn btn-primary" onclick="confirmResetExcel()">Ya, Reset Data Asli</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT APPLICATION ENGINE (100% SELF-CONTAINED)
+       ===================================================================== -->
+  <script>
+    // 1. SAFE STORAGE WRAPPER
+    var _memStore = {};
+    var SafeStorage = {
+      get: function (k) {
+        try {
+          if (window.localStorage) return window.localStorage.getItem(k);
+        } catch (e) {}
+        return Object.prototype.hasOwnProperty.call(_memStore, k) ? _memStore[k] : null;
+      },
+      set: function (k, v) {
+        _memStore[k] = String(v);
+        try {
+          if (window.localStorage) window.localStorage.setItem(k, String(v));
+        } catch (e) {}
+      },
+      del: function (k) {
+        delete _memStore[k];
+        try {
+          if (window.localStorage) window.localStorage.removeItem(k);
+        } catch (e) {}
+      }
+    };
+
+    // 2. MASTER KODE BIDANG (9 KODE)
+    var GROUP_META = {
+      DSN:  { name: "Dusun",          color: "#059669", bg: "#ecfdf5", fg: "#047857", bd: "#a7f3d0" },
+      PMS:  { name: "Pokmas",         color: "#0284c7", bg: "#f0f9ff", fg: "#0369a1", bd: "#bae6fd" },
+      RT:   { name: "Rukun Tetangga", color: "#d97706", bg: "#fffbeb", fg: "#b45309", bd: "#fde68a" },
+      PBGN: { name: "Pembangunan",    color: "#ea580c", bg: "#fff7ed", fg: "#c2410c", bd: "#fed7aa" },
+      MKM:  { name: "Makam",          color: "#475569", bg: "#f1f5f9", fg: "#334155", bd: "#cbd5e1" },
+      PYD:  { name: "Posyandu",       color: "#db2777", bg: "#fdf2f8", fg: "#be185d", bd: "#fbcfe8" },
+      KRT:  { name: "Karang Taruna",  color: "#7c3aed", bg: "#f5f3ff", fg: "#6d28d9", bd: "#ddd6fe" },
+      RW:   { name: "Rukun Warga",    color: "#4f46e5", bg: "#eef2ff", fg: "#4338ca", bd: "#c7d2fe" },
+      KSN:  { name: "Kepala Dusun",   color: "#0d9488", bg: "#f0fdfa", fg: "#0f766e", bd: "#99f6e4" }
+    };
+
+    var ALL_BIDANG_CODES = ["DSN", "PMS", "RT", "PBGN", "MKM", "PYD", "KRT", "RW", "KSN"];
+
+    // 3. DATA ASLI 100% DARI FILE "Kas Dusun Sejo.xlsx" (63 TRANSAKSI MASTER)
+    var DEFAULT_DATA = {
+      saldoRekeningBCA: 66676376,
+      txs: [
+        { no: 1,  tanggal: "2026-07-03", keterangan: "SALDO AWAL BUKU", grup: "DSN", user: "BENDAHARA", masuk: 399128, keluar: 0, isDefault: true },
+        { no: 2,  tanggal: "2026-07-06", keterangan: "PEMINDAHAN DANA DARI REK KE KAS", grup: "DSN", user: "KASUN/RW", masuk: 30000000, keluar: 0, isDefault: true },
+        { no: 3,  tanggal: "2026-07-06", keterangan: "KONSUMSI RAPAT DUSUN", grup: "DSN", user: "BENDAHARA", masuk: 0, keluar: 616000, isDefault: true },
+        { no: 4,  tanggal: "2026-07-06", keterangan: "PENGGANTIAN LAMPU BALAI DUSUN", grup: "DSN", user: "SUGENG", masuk: 0, keluar: 104000, isDefault: true },
+        { no: 5,  tanggal: "2026-07-06", keterangan: "SEWA PROJECTOR + ANTAR JEMPUT", grup: "DSN", user: "BENDAHARA", masuk: 0, keluar: 400000, isDefault: true },
+        { no: 6,  tanggal: "2026-07-06", keterangan: "SETORAN DARI POKMAS", grup: "PMS", user: "SAIFUL", masuk: 2485000, keluar: 0, isDefault: true },
+        { no: 7,  tanggal: "2026-07-06", keterangan: "OPRASIONAL DAN HONOR", grup: "PMS", user: "SAIFUL", masuk: 0, keluar: 3140000, isDefault: true },
+        { no: 8,  tanggal: "2026-07-06", keterangan: "SERVICE TOSA ANGKUTAN SAMPAH", grup: "PMS", user: "SAIFUL", masuk: 0, keluar: 750000, isDefault: true },
+        { no: 9,  tanggal: "2026-07-06", keterangan: "SUBSIDI POSYANDU", grup: "PYD", user: "LULUK", masuk: 0, keluar: 300000, isDefault: true },
+        { no: 10, tanggal: "2026-07-06", keterangan: "SUBSIDI RT01 MEI", grup: "RT", user: "JAMALUDIN", masuk: 0, keluar: 500000, isDefault: true },
+        { no: 11, tanggal: "2026-07-06", keterangan: "SUBSIDI RT01 JUNI", grup: "RT", user: "JAMALUDIN", masuk: 0, keluar: 500000, isDefault: true },
+        { no: 12, tanggal: "2026-07-08", keterangan: "PROJECT PENINGGIAN JALAN RT 03 DENGAN SUBSIDI RT03 Rp.500.000", grup: "PBGN", user: "SUGENG", masuk: 0, keluar: 3385000, isDefault: true },
+        { no: 13, tanggal: "2026-07-08", keterangan: "PROJECT RABAT BALIDUSUN DAN PONDASI BELAKANG BPK SAHID RT04", grup: "PBGN", user: "SUGENG", masuk: 0, keluar: 1734000, isDefault: true },
+        { no: 14, tanggal: "2026-07-08", keterangan: "SEVIS SANYO BALAI DUSUN", grup: "PBGN", user: "SUGENG", masuk: 0, keluar: 267000, isDefault: true },
+        { no: 15, tanggal: "2026-07-08", keterangan: "PENGURUKAN MAKAM", grup: "MKM", user: "CAK SUM", masuk: 0, keluar: 450000, isDefault: true },
+        { no: 16, tanggal: "2027-07-16", keterangan: "SUBSIDI RT03 BULAN JUNI 2026", grup: "RT", user: "SUKAMTO", masuk: 0, keluar: 500000, isDefault: true },
+        { no: 17, tanggal: "2026-08-03", keterangan: "GAJI KEERSIHAN MAKAM BULAN AGUSTUS 2026", grup: "MKM", user: "CAK SUM", masuk: 0, keluar: 1000000, isDefault: true },
+        { no: 18, tanggal: "2026-08-08", keterangan: "SUBSIDI POSYANDU", grup: "PYD", user: "LULUK", masuk: 0, keluar: 300000, isDefault: true },
+        { no: 19, tanggal: "2026-08-08", keterangan: "PERBAIKAN MEJA BALAI DUSUN", grup: "PBGN", user: "SUGENG", masuk: 0, keluar: 200000, isDefault: true },
+        { no: 20, tanggal: "2026-08-10", keterangan: "DANA PHBN 2026", grup: "KRT", user: "RIKO", masuk: 0, keluar: 5000000, isDefault: true },
+        { no: 21, tanggal: "2026-08-10", keterangan: "TARIKAN IURAN SAMPAH", grup: "PMS", user: "SAIFUL", masuk: 2485000, keluar: 0, isDefault: true },
+        { no: 22, tanggal: "2026-08-10", keterangan: "GAJI DAN OPRASIONAL SAMPAH", grup: "PMS", user: "SAIFUL", masuk: 0, keluar: 3013500, isDefault: true },
+        { no: 23, tanggal: "2026-08-11", keterangan: "DANA PEMBUATAN TUMPENG UNTUK MALAMAN 17 AGSTUSAN RT02", grup: "DSN", user: "ARIFIN", masuk: 0, keluar: 500000, isDefault: true },
+        { no: 24, tanggal: "2026-08-11", keterangan: "SUBSIDI RT01 BULAN JULY 2026", grup: "RT", user: "JAMALUDIN", masuk: 0, keluar: 500000, isDefault: true },
+        { no: 25, tanggal: "2026-08-11", keterangan: "DANA PEMBUATAN TUMPENG UNTUK MALAMAN 17 AGSTUSAN RT01", grup: "DSN", user: "JAMALUDIN", masuk: 0, keluar: 500000, isDefault: true },
+        { no: 26, tanggal: "2026-08-12", keterangan: "DANA PEMBUATAN TUMPENG UNTUK MALAMAN 17 AGUSTUSAN RT04", grup: "DSN", user: "SHULTON", masuk: 0, keluar: 500000, isDefault: true },
+        { no: 27, tanggal: "2026-08-12", keterangan: "SUBSIDI RT03 BULAN JULY 2026", grup: "RT", user: "SUKAMTO", masuk: 0, keluar: 500000, isDefault: true },
+        { no: 28, tanggal: "2026-08-14", keterangan: "DANA PEMBUATAN TUMPENG UNTUK MALAMAN 17 AGUSTUSAN RT03", grup: "DSN", user: "AGUS", masuk: 0, keluar: 500000, isDefault: true },
+        { no: 29, tanggal: "2026-08-14", keterangan: "DANA PEMBUATAN TUMPENG UNTUK MALAMAN 17 AGUSTUSAN DUSUN", grup: "DSN", user: "BENDAHARA", masuk: 0, keluar: 500000, isDefault: true },
+        { no: 30, tanggal: "2026-08-16", keterangan: "BINGKISAN UNTUK PARA MANTAN RW DI DUSUN SEJO", grup: "DSN", user: "KASUN/RW", masuk: 0, keluar: 366000, isDefault: true },
+        { no: 31, tanggal: "2026-08-23", keterangan: "LISTRIK BALAI DUSUN SEJO", grup: "DSN", user: "BENDAHARA", masuk: 0, keluar: 18000, isDefault: true },
+        { no: 32, tanggal: "2026-09-02", keterangan: "SUMBANGAN 2 TANGKI AIR UNTUK PEMADAMAN AREA HTAN KEBAKARAN DI TPA JURANG PELEM", grup: "PMS", user: "SJARIF", masuk: 0, keluar: 500000, isDefault: true },
+        { no: 33, tanggal: "2026-09-02", keterangan: "HONOR PETUGAS KEBERSIHAN MAKAM", grup: "MKM", user: "CAK SUM", masuk: 0, keluar: 1000000, isDefault: true },
+        { no: 34, tanggal: "2026-09-06", keterangan: "PAD DUSUN BULAN JULI - AGUSTUS 26", grup: "DSN", user: "BENDAHARA", masuk: 0, keluar: 1000000, isDefault: true },
+        { no: 35, tanggal: "2026-09-07", keterangan: "SUBSIDI POSYANDU", grup: "PYD", user: "LULUK", masuk: 0, keluar: 300000, isDefault: true },
+        { no: 36, tanggal: "2026-09-14", keterangan: "SUBSIDI RT01", grup: "RT", user: "JAMALUDIN", masuk: 0, keluar: 500000, isDefault: true },
+        { no: 37, tanggal: "2026-09-15", keterangan: "SETORAN DARI POKMAS", grup: "PMS", user: "SAIFUL", masuk: 2485000, keluar: 0, isDefault: true },
+        { no: 38, tanggal: "2026-09-15", keterangan: "OPRASIONAL DAN HONOR PENGAMBILAN SAMPAH", grup: "PMS", user: "SAIFUL", masuk: 0, keluar: 2898500, isDefault: true },
+        { no: 39, tanggal: "2026-09-15", keterangan: "SERVICE TOSA ANGKUTAN SAMPAH", grup: "PMS", user: "SAIFUL", masuk: 0, keluar: 55000, isDefault: true },
+        { no: 40, tanggal: "2026-09-15", keterangan: "SUBSIDI RT03", grup: "RT", user: "SUKAMTO", masuk: 0, keluar: 500000, isDefault: true },
+        { no: 41, tanggal: "2026-09-22", keterangan: "LISTRIK BALAI DUSUN SEJO PERIODE SEPTEMBER 26", grup: "DSN", user: "BENDAHARA", masuk: 0, keluar: 17605, isDefault: true },
+        { no: 42, tanggal: "2026-10-01", keterangan: "TELAH DITERIMA DARI KAS DUSUN DI REK BCA", grup: "DSN", user: "KASUN/RW", masuk: 20000000, keluar: 0, isDefault: true },
+        { no: 43, tanggal: "2026-10-04", keterangan: "DITERIMA DARI POKMAS TARIKAN SAMPAH WARGA", grup: "PMS", user: "SAIFUL", masuk: 2485000, keluar: 0, isDefault: true },
+        { no: 44, tanggal: "2026-10-04", keterangan: "DIBAYARKAN OPRASIONAL SAMPAH", grup: "PMS", user: "SAIFUL", masuk: 0, keluar: 3002000, isDefault: true },
+        { no: 45, tanggal: "2026-10-04", keterangan: "GAJI PETUGAS KEBERSIHAN MAKAM", grup: "MKM", user: "CAK SUM", masuk: 0, keluar: 1000000, isDefault: true },
+        { no: 46, tanggal: "2026-10-07", keterangan: "SUBSIDI POSYANDU", grup: "PYD", user: "LULUK", masuk: 0, keluar: 300000, isDefault: true },
+        { no: 47, tanggal: "2026-10-13", keterangan: "KONSUMSI RAPAT DUSUN DENGAN TRANSPORTER NESTLE", grup: "DSN", user: "BENDAHARA", masuk: 0, keluar: 1109000, isDefault: true },
+        { no: 48, tanggal: "2026-10-13", keterangan: "KONSUMSI KOPI, THE DAN ROKOK", grup: "DSN", user: "RW", masuk: 0, keluar: 201000, isDefault: true },
+        { no: 49, tanggal: "2026-10-13", keterangan: "UANG SAKU KADES", grup: "DSN", user: "KASUN", masuk: 0, keluar: 150000, isDefault: true },
+        { no: 50, tanggal: "2026-10-24", keterangan: "TAGIHAN LISTRIK BALAI DUSUN SEJO", grup: "DSN", user: "BENDAHARA", masuk: 0, keluar: 17075, isDefault: true },
+        { no: 51, tanggal: "2026-10-30", keterangan: "SUBSIDI RT03 BULAN SEPTEMBER 2026", grup: "RT", user: "SUKAMTO", masuk: 0, keluar: 500000, isDefault: true },
+        { no: 52, tanggal: "2026-10-31", keterangan: "SUBSIDI RT02 BULAN AGUSTUS 2026", grup: "RT", user: "YUSUF", masuk: 0, keluar: 500000, isDefault: true },
+        { no: 53, tanggal: "2026-10-31", keterangan: "SUBSIDI RT02 BULAN SEPTEMBER 2026", grup: "RT", user: "YUSUF", masuk: 0, keluar: 500000, isDefault: true },
+        { no: 54, tanggal: "2026-10-31", keterangan: "SUBSIDI RT02 BULAN OKTOBER 2026", grup: "RT", user: "YUSUF", masuk: 0, keluar: 500000, isDefault: true },
+        { no: 55, tanggal: "2026-11-02", keterangan: "KONTRIBUSI DUSUN KE DESA SEPTEMBER DAN OKTOBER 2026", grup: "DSN", user: "BENDAHARA", masuk: 0, keluar: 1000000, isDefault: true },
+        { no: 56, tanggal: "2026-11-03", keterangan: "GAJI PETUGAS KEBERSIHAN MAKAM BULAN NOVEMBER 2026", grup: "MKM", user: "CAK SUM", masuk: 0, keluar: 1000000, isDefault: true },
+        { no: 57, tanggal: "2026-11-09", keterangan: "SUBSIDI POSYANDU", grup: "PYD", user: "LULUK", masuk: 0, keluar: 300000, isDefault: true },
+        { no: 58, tanggal: "2026-11-09", keterangan: "SUBSIDI RT 04 UNTUK 4 BULAN JULI/AGUSTUS/SEPTEMBER/OKTOBER 2026", grup: "RT", user: "SHULTON", masuk: 0, keluar: 2000000, isDefault: true },
+        { no: 59, tanggal: "2026-11-13", keterangan: "SUBSIDI RT01 BULAN SEPTEMBER 2026", grup: "RT", user: "JAMALUDIN", masuk: 0, keluar: 500000, isDefault: true },
+        { no: 60, tanggal: "2026-11-13", keterangan: "SUBSIDI RT01 BULAN OKTOBER 2026", grup: "RT", user: "JAMALUDIN", masuk: 0, keluar: 500000, isDefault: true },
+        { no: 61, tanggal: "2026-11-14", keterangan: "TARIKAN IURAN SAMPAH", grup: "PMS", user: "SAIFUL", masuk: 2495000, keluar: 0, isDefault: true },
+        { no: 62, tanggal: "2026-11-14", keterangan: "DIBAYARKAN OPRASIONAL DAN UPAH ANGKUTAN SAMPAH", grup: "PMS", user: "SAIFUL", masuk: 0, keluar: 3082500, isDefault: true },
+        { no: 63, tanggal: "2026-11-15", keterangan: "DIBAYARKAN KONSUMSI RAPAT PEMILIHAN KETUA RT UNTUK RT 03", grup: "DSN", user: "BENDAHARA", masuk: 0, keluar: 286000, isDefault: true }
+      ],
+      excelAuditNotes: {
+        DSN:  "Pada sheet DUSUN Excel, pengeluaran tercatat Rp 7.064.680 karena tidak memasukkan item Konsumsi Rapat Dusun (Rp 616.000) dan Penggantian Lampu Balai Dusun (Rp 104.000).",
+        RT:   "Pada sheet RT Excel, pengeluaran tercatat Rp 9.000.000 karena item 'SUBSIDI RT01 BULAN JULY 2026' (Rp 500.000) tercatat dua kali.",
+        PBGN: "Pada sheet PEMBANGUNAN Excel, pengeluaran tercatat Rp 5.690.000 karena memasukkan item 'PENGGANTIAN LAMPU BALAI DUSUN' (Rp 104.000)."
+      },
+      hutang: {
+        kredit: 10000000,
+        riwayat: [
+          { tanggal: "2021-08-05", jenis: "KREDIT PINJAMAN AWAL POMPA AIR RT 04", jumlah: 10000000, isKredit: true },
+          { tanggal: "2021-06-18", jenis: "DEBET ANGSURAN KE-1 POMPA AIR RT 04", jumlah: 500000, isKredit: false },
+          { tanggal: "2021-07-24", jenis: "DEBET ANGSURAN KE-2 POMPA AIR RT 04", jumlah: 500000, isKredit: false },
+          { tanggal: "2021-08-28", jenis: "DEBET ANGSURAN KE-3 POMPA AIR RT 04", jumlah: 500000, isKredit: false },
+          { tanggal: "2021-11-01", jenis: "DEBET ANGSURAN KE-4 POMPA AIR RT 04", jumlah: 1000000, isKredit: false }
+        ]
+      },
+      lain2: [
+        { tanggal: "2026-08-22", keterangan: "PARTISIPASI GUDANG SEBELAH POLANTAS", grup: "EXTDUS", masuk: 1000000 },
+        { tanggal: "2026-09-14", keterangan: "PARTISIPASI GUDANG PAKAN", grup: "EXTDUS", masuk: 1000000 },
+        { tanggal: "2026-10-17", keterangan: "PARTISIPASI GUDANG PAKAN", grup: "EXTDUS", masuk: 1000000 },
+        { tanggal: "2026-11-09", keterangan: "PARTISIPASI DARI PABRIK SAF (VIA BPK. FAUZY)", grup: "EXTDUS", masuk: 500000 },
+        { tanggal: "2026-11-12", keterangan: "KONTRIBUSI GUDANG PAKAN", grup: "EXTDUS", masuk: 1000000 },
+        { tanggal: "2026-11-13", keterangan: "KONTRIBUSI GUDANG PLASTIK LAMA (JUL – DES 2026)", grup: "EXTDUS", masuk: 1200000 }
+      ]
+    };
+
+    var PERIOD_PRESETS = [
+      { id: "ALL",       short: "Semua Data",     label: "JULI 2026 – JULI 2027 (SEMUA DATA)", start: "2026-07-01", end: "2027-12-31" },
+      { id: "SEM2_2026", short: "Jul – Des 2026", label: "JULI – DESEMBER 2026 (SEMESTER II)", start: "2026-07-01", end: "2026-12-31" },
+      { id: "2026-07",   short: "Juli 2026",      label: "BULAN JULI 2026",                    start: "2026-07-01", end: "2026-07-31" },
+      { id: "2026-08",   short: "Agustus 2026",   label: "BULAN AGUSTUS 2026",                 start: "2026-08-01", end: "2026-08-31" },
+      { id: "2026-09",   short: "September 2026", label: "BULAN SEPTEMBER 2026",               start: "2026-09-01", end: "2026-09-30" },
+      { id: "2026-10",   short: "Oktober 2026",   label: "BULAN OKTOBER 2026",                 start: "2026-10-01", end: "2026-10-31" },
+      { id: "2026-11",   short: "November 2026",  label: "BULAN NOVEMBER 2026",                start: "2026-11-01", end: "2026-11-30" },
+      { id: "2026-12",   short: "Desember 2026",  label: "BULAN DESEMBER 2026",                start: "2026-12-01", end: "2026-12-31" },
+      { id: "YEAR_2027", short: "Tahun 2027",     label: "TAHUN ANGGARAN 2027",                start: "2027-01-01", end: "2027-12-31" }
+    ];
+
+    var STORAGE_KEY = "kas_dusun_sejo_standalone_v6";
+    var AUTH_KEY = "kas_dusun_sejo_auth_v1";
+    var TREASURER_USER = "bendahara";
+    var TREASURER_PASS = "bendahara123";
+    var isTreasurerLoggedIn = (SafeStorage.get(AUTH_KEY) === "1");
+    var pendingExcelImport = null;
+
+    function cloneDefaults() {
+      var copy = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      copy.period = {
+        presetId: "ALL",
+        label: "JULI 2026 – JULI 2027 (SEMUA DATA)",
+        start: "2026-07-01",
+        end: "2027-12-31"
+      };
+      copy.fieldMode = "MASTER";
+      return copy;
+    }
+
+    var state = loadState();
+    var selectedMonthKey = "";
+    var selectedBidangCode = "ALL";
+    var inlineEditIdx = null;
+
+    function syncAuthUI() {
+      var body = document.body;
+      var topBadge = document.getElementById("role-badge-topbar");
+      var btnLogin = document.getElementById("btn-login-topbar");
+      var sideStatus = document.getElementById("sidebar-auth-status");
+      var roBanner = document.getElementById("master-readonly-banner");
+      var thAksi = document.getElementById("master-th-aksi");
+
+      if (isTreasurerLoggedIn) {
+        body.classList.add("is-treasurer");
+        if (topBadge) {
+          topBadge.textContent = "🔓 Mode Bendahara Aktif";
+          topBadge.style.background = "var(--emerald-soft)";
+          topBadge.style.color = "var(--emerald-dark)";
+          topBadge.style.borderColor = "var(--emerald-border)";
+        }
+        if (btnLogin) btnLogin.style.display = "none";
+        if (sideStatus) {
+          sideStatus.innerHTML = '<span>Role: <strong style="color:#34d399;">Bendahara</strong></span>' +
+            '<button type="button" class="btn btn-danger btn-sm" onclick="logoutTreasurer()">Logout</button>';
+        }
+        if (roBanner) roBanner.style.display = "none";
+        if (thAksi) thAksi.style.display = "table-cell";
+      } else {
+        body.classList.remove("is-treasurer");
+        inlineEditIdx = null;
+        if (topBadge) {
+          topBadge.textContent = "🔒 Mode Publik (Read-Only)";
+          topBadge.style.background = "#f1f5f9";
+          topBadge.style.color = "#475569";
+          topBadge.style.borderColor = "#cbd5e1";
+        }
+        if (btnLogin) btnLogin.style.display = "inline-flex";
+        if (sideStatus) {
+          sideStatus.innerHTML = '<span>Role: <strong style="color:#f8fafc;">Publik (Baca)</strong></span>' +
+            '<button type="button" class="btn btn-primary btn-sm" onclick="openModal(\'modal-login\')">Login</button>';
+        }
+        if (roBanner) roBanner.style.display = "flex";
+        if (thAksi) thAksi.style.display = "none";
+      }
+    }
+
+    function requireTreasurer(callback) {
+      if (!isTreasurerLoggedIn) {
+        showToast("Akses terkunci! Silakan login sebagai Bendahara terlebih dahulu.", true);
+        openModal("modal-login");
+        return false;
+      }
+      if (typeof callback === "function") callback();
+      return true;
+    }
+
+    function handleTreasurerLogin(e) {
+      e.preventDefault();
+      var u = (document.getElementById("login-username").value || "").trim();
+      var p = (document.getElementById("login-password").value || "");
+      var errBox = document.getElementById("login-error-box");
+
+      if (u === TREASURER_USER && p === TREASURER_PASS) {
+        isTreasurerLoggedIn = true;
+        SafeStorage.set(AUTH_KEY, "1");
+        if (errBox) errBox.style.display = "none";
+        document.getElementById("form-login").reset();
+        closeModal("modal-login");
+        renderAll();
+        showToast("Login berhasil! Mode Bendahara Aktif.");
+      } else {
+        if (errBox) {
+          errBox.textContent = "Username atau Password salah! Gunakan akun Bendahara yang sah.";
+          errBox.style.display = "block";
+        }
+      }
+    }
+
+    function logoutTreasurer() {
+      isTreasurerLoggedIn = false;
+      inlineEditIdx = null;
+      SafeStorage.del(AUTH_KEY);
+      renderAll();
+      showToast("Anda telah logout. Kembali ke Mode Publik (Read-Only).");
+    }
+
+    function loadState() {
+      var base = cloneDefaults();
+      try {
+        var raw = SafeStorage.get(STORAGE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.txs)) {
+            base.saldoRekeningBCA = typeof parsed.saldoRekeningBCA === "number" ? parsed.saldoRekeningBCA : base.saldoRekeningBCA;
+            base.txs = parsed.txs;
+            if (parsed.hutang && Array.isArray(parsed.hutang.riwayat)) base.hutang = parsed.hutang;
+            if (Array.isArray(parsed.lain2)) base.lain2 = parsed.lain2;
+            if (parsed.period && parsed.period.start && parsed.period.end) base.period = parsed.period;
+            if (parsed.fieldMode === "MASTER" || parsed.fieldMode === "EXCEL_SHEET") base.fieldMode = parsed.fieldMode;
+          }
+        }
+      } catch (e) {}
+      return base;
+    }
+
+    function saveState() {
+      SafeStorage.set(STORAGE_KEY, JSON.stringify({
+        saldoRekeningBCA: state.saldoRekeningBCA,
+        txs: state.txs,
+        hutang: state.hutang,
+        lain2: state.lain2,
+        period: state.period,
+        fieldMode: state.fieldMode
+      }));
+      var ind = document.getElementById("save-indicator");
+      if (ind) {
+        var d = new Date();
+        var t = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + ":" + String(d.getSeconds()).padStart(2, "0");
+        ind.textContent = "● Tersimpan (" + t + ")";
+      }
+    }
+
+    function manualSave() {
+      if (inlineEditIdx !== null) {
+        saveInlineEdit(inlineEditIdx);
+        return;
+      }
+      saveState();
+      showToast("Data Buku Kas Master berhasil disimpan.");
+    }
+
+    // 4. FORMATTING HELPERS
+    function formatRp(num) {
+      var n = Math.round(Number(num) || 0);
+      var neg = n < 0;
+      var s = Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      return (neg ? "-Rp " : "Rp ") + s;
+    }
+
+    function formatDateID(iso) {
+      if (!iso) return "-";
+      var p = iso.split("-");
+      if (p.length !== 3) return iso;
+      var m = ["", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+      return p[2] + " " + (m[parseInt(p[1], 10)] || p[1]) + " " + p[0];
+    }
+
+    function normalizeGrup(g) {
+      var c = String(g || "DSN").trim().toUpperCase();
+      if (c === "PKMS" || c === "POKMAS") return "PMS";
+      if (c === "DUSUN") return "DSN";
+      if (c === "MAKAM") return "MKM";
+      if (c === "POSYANDU") return "PYD";
+      if (c === "PEMBANGUNAN") return "PBGN";
+      if (c === "KARANG TARUNA") return "KRT";
+      return c;
+    }
+
+    function badgeGrup(code) {
+      var c = normalizeGrup(code);
+      var m = GROUP_META[c] || { bg: "#f1f5f9", fg: "#334155", bd: "#cbd5e1" };
+      return '<span class="badge" style="background:' + m.bg + ';color:' + m.fg + ';border-color:' + m.bd + ';">' + c + '</span>';
+    }
+
+    function showToast(msg, isWarn) {
+      var stack = document.getElementById("toast-stack");
+      if (!stack) return;
+      var item = document.createElement("div");
+      item.className = "toast-item" + (isWarn ? " warn" : "");
+      item.innerHTML = '<span>' + (isWarn ? "⚠" : "✓") + '</span><span>' + msg + '</span>';
+      stack.appendChild(item);
+      setTimeout(function () {
+        item.style.opacity = "0";
+        item.style.transform = "translateY(8px)";
+        setTimeout(function () {
+          if (item.parentNode) item.parentNode.removeChild(item);
+        }, 260);
+      }, 2800);
+    }
+
+    // 5. COMPUTE ENGINE
+    function computeAll() {
+      var p = state.period;
+      var start = p.start;
+      var end = p.end;
+
+      var indexed = state.txs.map(function (tx, origIdx) {
+        return {
+          no: Number(tx.no) || (origIdx + 1),
+          tanggal: tx.tanggal,
+          keterangan: tx.keterangan,
+          grup: normalizeGrup(tx.grup),
+          user: tx.user,
+          masuk: Number(tx.masuk) || 0,
+          keluar: Number(tx.keluar) || 0,
+          isDefault: Boolean(tx.isDefault),
+          isEdited: Boolean(tx.isEdited),
+          origIdx: origIdx
+        };
+      });
+
+      indexed.sort(function (a, b) {
+        if (a.no !== b.no) return a.no - b.no;
+        return a.tanggal < b.tanggal ? -1 : (a.tanggal > b.tanggal ? 1 : 0);
+      });
+
+      var runBal = 0;
+      var allSorted = indexed.map(function (t) {
+        runBal += (t.masuk - t.keluar);
+        return Object.assign({}, t, { saldo: runBal });
+      });
+
+      var saldoAwalPeriode = 0;
+      allSorted.forEach(function (t) {
+        if (t.tanggal < start) saldoAwalPeriode += (t.masuk - t.keluar);
+      });
+
+      var periodTxs = allSorted.filter(function (t) {
+        return t.tanggal >= start && t.tanggal <= end;
+      });
+
+      var totalMasuk = 0;
+      var totalKeluar = 0;
+      var countMasuk = 0;
+      var countKeluar = 0;
+
+      periodTxs.forEach(function (t) {
+        totalMasuk += t.masuk;
+        totalKeluar += t.keluar;
+        if (t.masuk > 0) countMasuk++;
+        if (t.keluar > 0) countKeluar++;
+      });
+
+      var saldoAkhirTunai = saldoAwalPeriode + totalMasuk - totalKeluar;
+      var saldoBCA = Number(state.saldoRekeningBCA) || 0;
+      var totalKeseluruhan = saldoBCA + saldoAkhirTunai;
+
+      // Summary per bidang (Master)
+      var bidangMaster = {};
+      ALL_BIDANG_CODES.forEach(function (c) {
+        bidangMaster[c] = { code: c, name: GROUP_META[c].name, color: GROUP_META[c].color, count: 0, masuk: 0, keluar: 0, netto: 0 };
+      });
+
+      periodTxs.forEach(function (t) {
+        if (!bidangMaster[t.grup]) {
+          bidangMaster[t.grup] = { code: t.grup, name: t.grup, color: "#64748b", count: 0, masuk: 0, keluar: 0, netto: 0 };
+        }
+        bidangMaster[t.grup].count++;
+        bidangMaster[t.grup].masuk += t.masuk;
+        bidangMaster[t.grup].keluar += t.keluar;
+        bidangMaster[t.grup].netto += (t.masuk - t.keluar);
+      });
+
+      // Summary per bidang (Excel Sheet Mode)
+      var bidangExcel = {};
+      var hasDefault = periodTxs.some(function (t) { return t.isDefault; });
+      Object.keys(bidangMaster).forEach(function (c) {
+        var m = bidangMaster[c];
+        var adjKeluar = 0;
+        var adjCount = 0;
+        if (hasDefault && start <= "2026-07-06" && end >= "2026-08-11") {
+          if (c === "DSN")  { adjKeluar = -720000; adjCount = -2; }
+          if (c === "RT")   { adjKeluar = 500000;  adjCount = 1; }
+          if (c === "PBGN") { adjKeluar = 104000;  adjCount = 1; }
+        }
+        var k = Math.max(0, m.keluar + adjKeluar);
+        bidangExcel[c] = {
+          code: m.code,
+          name: m.name,
+          color: m.color,
+          count: Math.max(0, m.count + adjCount),
+          masuk: m.masuk,
+          keluar: k,
+          netto: m.masuk - k
+        };
+      });
+
+      // Monthly buckets
+      var monthKeys = {};
+      if (start && end && start <= end) {
+        var sp = start.split("-");
+        var ep = end.split("-");
+        var sy = parseInt(sp[0], 10), sm = parseInt(sp[1], 10);
+        var ey = parseInt(ep[0], 10), em = parseInt(ep[1], 10);
+        var guard = 0;
+        while ((sy < ey || (sy === ey && sm <= em)) && guard < 36) {
+          monthKeys[sy + "-" + String(sm).padStart(2, "0")] = true;
+          sm++;
+          if (sm > 12) { sm = 1; sy++; }
+          guard++;
+        }
+      }
+      periodTxs.forEach(function (t) {
+        if (t.tanggal && t.tanggal.length >= 7) monthKeys[t.tanggal.slice(0, 7)] = true;
+      });
+
+      var mNames = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      var mShort = ["", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+      var prevBal = saldoAwalPeriode;
+      var monthlyList = Object.keys(monthKeys).sort().map(function (k) {
+        var parts = k.split("-");
+        var y = parts[0], mIdx = parseInt(parts[1], 10) || 1;
+        var mTxs = periodTxs.filter(function (t) { return t.tanggal.indexOf(k) === 0; });
+        var mIn = mTxs.reduce(function (s, t) { return s + t.masuk; }, 0);
+        var mOut = mTxs.reduce(function (s, t) { return s + t.keluar; }, 0);
+        var mStart = prevBal;
+        var mEnd = mStart + mIn - mOut;
+        prevBal = mEnd;
+        return {
+          key: k,
+          label: mNames[mIdx] + " " + y,
+          short: mShort[mIdx] + " " + y,
+          count: mTxs.length,
+          saldoAwal: mStart,
+          masuk: mIn,
+          keluar: mOut,
+          saldoAkhir: mEnd,
+          txs: mTxs
+        };
+      });
+
+      // Hutang
+      var hutangKredit = 0, hutangDebet = 0;
+      (state.hutang.riwayat || []).forEach(function (r) {
+        if (r.isKredit) hutangKredit += Number(r.jumlah) || 0;
+        else hutangDebet += Number(r.jumlah) || 0;
+      });
+      var hutangSisa = Math.max(0, hutangKredit - hutangDebet);
+
+      // Lain2
+      var lain2Filtered = (state.lain2 || []).filter(function (item) {
+        return item.tanggal >= start && item.tanggal <= end;
+      });
+      var totalLain2Periode = lain2Filtered.reduce(function (s, i) { return s + (Number(i.masuk) || 0); }, 0);
+
+      return {
+        period: p,
+        periodTxs: periodTxs,
+        saldoAwalPeriode: saldoAwalPeriode,
+        totalMasuk: totalMasuk,
+        totalKeluar: totalKeluar,
+        countMasuk: countMasuk,
+        countKeluar: countKeluar,
+        saldoAkhirTunai: saldoAkhirTunai,
+        saldoBCA: saldoBCA,
+        totalKeseluruhan: totalKeseluruhan,
+        bidangMaster: bidangMaster,
+        bidangExcel: bidangExcel,
+        monthlyList: monthlyList,
+        hutangKredit: hutangKredit,
+        hutangDebet: hutangDebet,
+        hutangSisa: hutangSisa,
+        lain2Filtered: lain2Filtered,
+        totalLain2Periode: totalLain2Periode
+      };
+    }
+
+    // 6. NATIVE SVG CHARTS (ANTI-ERROR, RESPONSIVE & INTERACTIVE)
+    function renderMonthlyBarSVG(containerId, monthlyList) {
+      var el = document.getElementById(containerId);
+      if (!el) return;
+      if (!monthlyList || monthlyList.length === 0) {
+        el.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-muted);font-size:12px;">Tidak ada data bulan pada periode ini.</div>';
+        return;
+      }
+
+      var maxVal = 1000000;
+      monthlyList.forEach(function (m) {
+        if (m.masuk > maxVal) maxVal = m.masuk;
+        if (m.keluar > maxVal) maxVal = m.keluar;
+      });
+
+      var w = 680, h = 250;
+      var padL = 62, padR = 16, padT = 18, padB = 34;
+      var plotW = w - padL - padR;
+      var plotH = h - padT - padB;
+      var groupW = plotW / monthlyList.length;
+      var barW = Math.min(24, Math.max(8, (groupW - 14) / 2));
+
+      var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;display:block;">';
+      // Grid lines
+      for (var i = 0; i <= 4; i++) {
+        var y = padT + (plotH * i / 4);
+        var val = maxVal * (1 - i / 4);
+        svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (w - padR) + '" y2="' + y + '" stroke="#e2e8f0" stroke-dasharray="3,3" />';
+        svg += '<text x="' + (padL - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10" fill="#64748b" font-family="monospace">' + (val / 1000000).toFixed(1).replace(/\.0$/, "") + 'jt</text>';
+      }
+
+      monthlyList.forEach(function (m, idx) {
+        var cx = padL + groupW * idx + groupW / 2;
+        var hIn = (m.masuk / maxVal) * plotH;
+        var hOut = (m.keluar / maxVal) * plotH;
+        var yIn = padT + plotH - hIn;
+        var yOut = padT + plotH - hOut;
+
+        svg += '<g>';
+        svg += '<title>' + m.label + ' | Masuk: ' + formatRp(m.masuk) + ' | Keluar: ' + formatRp(m.keluar) + '</title>';
+        svg += '<rect x="' + (cx - barW - 2) + '" y="' + yIn + '" width="' + barW + '" height="' + Math.max(1, hIn) + '" rx="4" fill="#059669" />';
+        svg += '<rect x="' + (cx + 2) + '" y="' + yOut + '" width="' + barW + '" height="' + Math.max(1, hOut) + '" rx="4" fill="#e11d48" />';
+        svg += '<text x="' + cx + '" y="' + (h - 10) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">' + m.short + '</text>';
+        svg += '</g>';
+      });
+
+      svg += '</svg>';
+      el.innerHTML = svg;
+    }
+
+    function renderBidangDonutSVG(containerId, bidangMap) {
+      var el = document.getElementById(containerId);
+      if (!el) return;
+      var items = ALL_BIDANG_CODES.map(function (c) { return bidangMap[c]; }).filter(function (g) { return g && g.keluar > 0; });
+      var total = items.reduce(function (s, g) { return s + g.keluar; }, 0);
+
+      if (total <= 0) {
+        el.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-muted);font-size:12px;">Belum ada pengeluaran pada periode ini.</div>';
+        return;
+      }
+
+      var size = 210, cx = 105, cy = 105, r = 74, strokeW = 28;
+      var circ = 2 * Math.PI * r;
+      var offset = 0;
+
+      var svg = '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;">';
+      svg += '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '">';
+      svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#f1f5f9" stroke-width="' + strokeW + '" />';
+
+      items.forEach(function (g) {
+        var frac = g.keluar / total;
+        var dash = frac * circ;
+        svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + g.color + '" stroke-width="' + strokeW + '" stroke-dasharray="' + dash + ' ' + (circ - dash) + '" stroke-dashoffset="' + (-offset) + '" transform="rotate(-90 ' + cx + ' ' + cy + ')">';
+        svg += '<title>' + g.name + ' (' + g.code + '): ' + formatRp(g.keluar) + ' (' + (frac * 100).toFixed(1) + '%)</title>';
+        svg += '</circle>';
+        offset += dash;
+      });
+
+      svg += '<text x="' + cx + '" y="' + (cy - 4) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">TOTAL KELUAR</text>';
+      svg += '<text x="' + cx + '" y="' + (cy + 14) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a" font-family="monospace">' + (total / 1000000).toFixed(2).replace(".", ",") + ' Jt</text>';
+      svg += '</svg>';
+
+      svg += '<div style="display:flex;flex-direction:column;gap:6px;min-width:165px;flex:1;">';
+      items.sort(function (a, b) { return b.keluar - a.keluar; }).forEach(function (g) {
+        var pct = ((g.keluar / total) * 100).toFixed(1).replace(".", ",");
+        svg += '<div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;">' +
+          '<span style="display:flex;align-items:center;gap:6px;font-weight:700;"><span style="width:9px;height:9px;border-radius:3px;background:' + g.color + ';display:inline-block;"></span>' + g.name + '</span>' +
+          '<span class="mono" style="color:var(--text-muted);font-weight:700;">' + pct + '%</span>' +
+        '</div>';
+      });
+      svg += '</div></div>';
+
+      el.innerHTML = svg;
+    }
+
+    function renderBidangBarSVG(containerId, bidangMap) {
+      var el = document.getElementById(containerId);
+      if (!el) return;
+      var items = ALL_BIDANG_CODES.map(function (c) { return bidangMap[c]; });
+      var maxVal = 1000000;
+      items.forEach(function (g) {
+        if (g.masuk > maxVal) maxVal = g.masuk;
+        if (g.keluar > maxVal) maxVal = g.keluar;
+      });
+
+      var w = 540, h = 250, padL = 56, padR = 12, padT = 18, padB = 32;
+      var plotW = w - padL - padR;
+      var plotH = h - padT - padB;
+      var step = plotW / items.length;
+      var bw = Math.min(18, Math.max(7, (step - 10) / 2));
+
+      var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;display:block;">';
+      for (var i = 0; i <= 4; i++) {
+        var y = padT + (plotH * i / 4);
+        var val = maxVal * (1 - i / 4);
+        svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (w - padR) + '" y2="' + y + '" stroke="#e2e8f0" stroke-dasharray="3,3" />';
+        svg += '<text x="' + (padL - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10" fill="#64748b" font-family="monospace">' + (val / 1000000).toFixed(0) + 'jt</text>';
+      }
+
+      items.forEach(function (g, idx) {
+        var cx = padL + step * idx + step / 2;
+        var hIn = (g.masuk / maxVal) * plotH;
+        var hOut = (g.keluar / maxVal) * plotH;
+        svg += '<g>';
+        svg += '<title>' + g.name + ' (' + g.code + ') | Masuk: ' + formatRp(g.masuk) + ' | Keluar: ' + formatRp(g.keluar) + '</title>';
+        svg += '<rect x="' + (cx - bw - 1.5) + '" y="' + (padT + plotH - hIn) + '" width="' + bw + '" height="' + Math.max(1, hIn) + '" rx="3" fill="#059669" />';
+        svg += '<rect x="' + (cx + 1.5) + '" y="' + (padT + plotH - hOut) + '" width="' + bw + '" height="' + Math.max(1, hOut) + '" rx="3" fill="#e11d48" />';
+        svg += '<text x="' + cx + '" y="' + (h - 10) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">' + g.code + '</text>';
+        svg += '</g>';
+      });
+      svg += '</svg>';
+      el.innerHTML = svg;
+    }
+
+    // 7. RENDER ALL SECTIONS
+    function renderAll() {
+      syncAuthUI();
+      var data = computeAll();
+
+      // Sync period UI
+      renderPresetPills();
+      document.getElementById("input-period-label").value = data.period.label;
+      document.getElementById("input-period-start").value = data.period.start;
+      document.getElementById("input-period-end").value = data.period.end;
+      document.getElementById("mobile-period-label").textContent = data.period.label;
+      document.getElementById("sidebar-period-label").textContent = data.period.label;
+      document.getElementById("sidebar-tx-badge").textContent = String(data.periodTxs.length);
+      document.getElementById("period-count-badge").textContent = data.periodTxs.length + " Transaksi Cocok";
+      document.getElementById("topbar-period-badge").innerHTML = '<span class="dot-pulse"></span> Periode Aktif: ' + data.period.label + ' (' + formatDateID(data.period.start) + ' – ' + formatDateID(data.period.end) + ')';
+
+      // KPIs
+      document.getElementById("kpi-total-all").textContent = formatRp(data.totalKeseluruhan);
+      document.getElementById("kpi-bca-val").textContent = formatRp(data.saldoBCA);
+      document.getElementById("kpi-tunai-sub").textContent = formatRp(data.saldoAkhirTunai);
+      document.getElementById("kpi-in-label").textContent = "Kas Dana Masuk (" + data.period.label + ")";
+      document.getElementById("kpi-in-val").textContent = formatRp(data.totalMasuk);
+      document.getElementById("kpi-awal-val").textContent = formatRp(data.saldoAwalPeriode);
+      document.getElementById("kpi-in-count").textContent = data.countMasuk + " Transaksi";
+      document.getElementById("kpi-out-label").textContent = "Kas Dana Keluar (" + data.period.label + ")";
+      document.getElementById("kpi-out-val").textContent = formatRp(data.totalKeluar);
+      var ratioStr = data.totalMasuk > 0 ? ((data.totalKeluar / data.totalMasuk) * 100).toFixed(1).replace(".", ",") + "%" : "0,0%";
+      document.getElementById("kpi-ratio-val").textContent = ratioStr;
+      document.getElementById("kpi-out-count").textContent = data.countKeluar + " Transaksi";
+      document.getElementById("kpi-tunai-val").textContent = formatRp(data.saldoAkhirTunai);
+      document.getElementById("kpi-hutang-val").textContent = formatRp(data.hutangSisa);
+      document.getElementById("kpi-extdus-val").textContent = formatRp(data.totalLain2Periode);
+
+      // Overview Charts & Table
+      renderMonthlyBarSVG("svg-monthly-chart", data.monthlyList);
+      renderBidangDonutSVG("svg-donut-chart", data.bidangMaster);
+      renderOverviewBidangTable(data);
+
+      // Master Table
+      populateMasterMonthOptions(data.monthlyList);
+      renderMasterTable(data);
+
+      // Bulanan Tab
+      renderBulananTab(data);
+
+      // Per Bidang Tab
+      renderBidangTab(data);
+
+      // Hutang & Lain2 Tab
+      renderHutangTab(data);
+
+      // Laporan Tab
+      renderLaporanTab(data);
+    }
+
+    function renderPresetPills() {
+      var box = document.getElementById("preset-pills-container");
+      if (!box) return;
+      box.innerHTML = PERIOD_PRESETS.map(function (p) {
+        var act = state.period.presetId === p.id ? " active" : "";
+        return '<button type="button" class="pill-btn' + act + '" onclick="setPeriodPreset(\'' + p.id + '\')">' + p.short + '</button>';
+      }).join("");
+    }
+
+    function renderOverviewBidangTable(data) {
+      var tbody = document.getElementById("overview-bidang-tbody");
+      var tfoot = document.getElementById("overview-bidang-tfoot");
+      if (!tbody || !tfoot) return;
+
+      tbody.innerHTML = ALL_BIDANG_CODES.map(function (c) {
+        var g = data.bidangMaster[c];
+        var netCls = g.netto > 0 ? "text-emerald" : (g.netto < 0 ? "text-rose" : "");
+        return '<tr>' +
+          '<td>' + badgeGrup(c) + '</td>' +
+          '<td class="fw-bold">' + g.name + '</td>' +
+          '<td class="mono text-center">' + g.count + '</td>' +
+          '<td class="mono text-right text-emerald fw-bold">' + (g.masuk > 0 ? formatRp(g.masuk) : "-") + '</td>' +
+          '<td class="mono text-right text-rose fw-bold">' + (g.keluar > 0 ? formatRp(g.keluar) : "-") + '</td>' +
+          '<td class="mono text-right fw-bold ' + netCls + '">' + formatRp(g.netto) + '</td>' +
+        '</tr>';
+      }).join("");
+
+      tfoot.innerHTML = '<tr>' +
+        '<td colspan="2" class="text-right">TOTAL BUKU KAS MASTER (PERIODE AKTIF)</td>' +
+        '<td class="mono text-center">' + data.periodTxs.length + '</td>' +
+        '<td class="mono text-right text-emerald">' + formatRp(data.totalMasuk) + '</td>' +
+        '<td class="mono text-right text-rose">' + formatRp(data.totalKeluar) + '</td>' +
+        '<td class="mono text-right">' + formatRp(data.totalMasuk - data.totalKeluar) + '</td>' +
+      '</tr>';
+    }
+
+    function populateMasterMonthOptions(monthlyList) {
+      var sel = document.getElementById("master-filter-month");
+      if (!sel) return;
+      var cur = sel.value;
+      sel.innerHTML = '<option value="ALL">Semua Bulan dalam Periode</option>' +
+        monthlyList.map(function (m) {
+          return '<option value="' + m.key + '">' + m.label + ' (' + m.count + ' tx)</option>';
+        }).join("");
+      if (Array.from(sel.options).some(function (o) { return o.value === cur; })) sel.value = cur;
+    }
+
+    function renderMasterTable(preData) {
+      var data = preData || computeAll();
+      var tbody = document.getElementById("master-tbody");
+      if (!tbody) return;
+
+      var q = (document.getElementById("master-search").value || "").trim().toLowerCase();
+      var mFilter = document.getElementById("master-filter-month").value;
+      var gFilter = document.getElementById("master-filter-group").value;
+      var tFilter = document.getElementById("master-filter-type").value;
+
+      var filtered = data.periodTxs.filter(function (t) {
+        if (mFilter !== "ALL" && t.tanggal.indexOf(mFilter) !== 0) return false;
+        if (gFilter !== "ALL" && t.grup !== gFilter) return false;
+        if (tFilter === "MASUK" && t.masuk <= 0) return false;
+        if (tFilter === "KELUAR" && t.keluar <= 0) return false;
+        if (q) {
+          var hay = (t.no + " " + t.keterangan + " " + t.user + " " + t.grup).toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+
+      var fIn = filtered.reduce(function (s, t) { return s + t.masuk; }, 0);
+      var fOut = filtered.reduce(function (s, t) { return s + t.keluar; }, 0);
+
+      document.getElementById("master-status-text").textContent = "Menampilkan " + filtered.length + " dari " + data.periodTxs.length + " transaksi";
+      document.getElementById("master-awal-text").textContent = formatRp(data.saldoAwalPeriode);
+      document.getElementById("master-in-text").textContent = formatRp(fIn);
+      document.getElementById("master-out-text").textContent = formatRp(fOut);
+
+      var rowsHtml = "";
+      var colSpanEmpty = isTreasurerLoggedIn ? 9 : 8;
+      if (data.saldoAwalPeriode !== 0) {
+        rowsHtml += '<tr style="background:var(--amber-soft);font-weight:700;">' +
+          '<td class="text-center">—</td>' +
+          '<td class="mono">' + formatDateID(data.period.start) + '</td>' +
+          '<td colspan="5">SALDO AWAL KAS TUNAI SEBELUM PERIODE (' + data.period.label + ')</td>' +
+          '<td class="mono text-right" style="background:var(--emerald-soft);">' + formatRp(data.saldoAwalPeriode) + '</td>' +
+          (isTreasurerLoggedIn ? '<td class="text-center">—</td>' : '') +
+        '</tr>';
+      }
+
+      if (filtered.length === 0) {
+        rowsHtml += '<tr><td colspan="' + colSpanEmpty + '" class="text-center" style="padding:36px;color:var(--text-muted);">Belum ada transaksi yang sesuai filter atau data telah dikosongkan.</td></tr>';
+      } else {
+        rowsHtml += filtered.map(function (t) {
+          var isEditing = isTreasurerLoggedIn && (inlineEditIdx === t.origIdx);
+          if (isEditing) {
+            var grupOpts = ALL_BIDANG_CODES.map(function (c) {
+              return '<option value="' + c + '"' + (t.grup === c ? " selected" : "") + '>' + c + '</option>';
+            }).join("");
+            return '<tr style="background:var(--sky-soft);">' +
+              '<td class="text-center"><input type="number" id="inl-no-' + t.origIdx + '" class="input-inline mono text-center" value="' + t.no + '" style="width:46px;" /></td>' +
+              '<td><input type="date" id="inl-tgl-' + t.origIdx + '" class="input-inline mono" value="' + t.tanggal + '" /></td>' +
+              '<td><input type="text" id="inl-ket-' + t.origIdx + '" class="input-inline fw-bold" value="' + String(t.keterangan).replace(/"/g, "&quot;") + '" /></td>' +
+              '<td><select id="inl-grup-' + t.origIdx + '" class="input-inline fw-bold">' + grupOpts + '</select></td>' +
+              '<td><input type="text" id="inl-user-' + t.origIdx + '" class="input-inline" value="' + String(t.user).replace(/"/g, "&quot;") + '" style="width:95px;" /></td>' +
+              '<td><input type="number" id="inl-masuk-' + t.origIdx + '" class="input-inline mono text-right" value="' + t.masuk + '" style="width:105px;" /></td>' +
+              '<td><input type="number" id="inl-keluar-' + t.origIdx + '" class="input-inline mono text-right" value="' + t.keluar + '" style="width:105px;" /></td>' +
+              '<td class="mono text-right fw-bold" style="background:var(--emerald-soft);">' + formatRp(t.saldo) + '</td>' +
+              '<td class="text-center" style="white-space:nowrap;">' +
+                '<button type="button" class="btn btn-primary btn-sm" onclick="saveInlineEdit(' + t.origIdx + ')">✓ Simpan</button> ' +
+                '<button type="button" class="btn btn-secondary btn-sm" onclick="cancelInlineEdit()">✕</button>' +
+              '</td>' +
+            '</tr>';
+          }
+
+          var aksiCell = isTreasurerLoggedIn
+            ? '<td class="text-center" style="white-space:nowrap;">' +
+                '<button type="button" class="btn btn-sky btn-sm" onclick="startInlineEdit(' + t.origIdx + ')" title="Edit Cepat di Baris">✎ Edit</button> ' +
+                '<button type="button" class="btn btn-secondary btn-sm" onclick="openEditTxModal(' + t.origIdx + ')" title="Edit Modal Lengkap">⚙</button> ' +
+                '<button type="button" class="btn btn-danger btn-sm" onclick="openDeleteTxModal(' + t.origIdx + ')" title="Hapus Transaksi">🗑</button>' +
+              '</td>'
+            : '';
+
+          return '<tr>' +
+            '<td class="mono text-center" style="color:var(--text-muted);">' + t.no + '</td>' +
+            '<td class="mono" style="white-space:nowrap;">' + formatDateID(t.tanggal) + '</td>' +
+            '<td class="fw-bold">' + t.keterangan + (t.isEdited ? ' <span class="badge" style="background:var(--sky-soft);color:#0369a1;font-size:9px;">DIEDIT</span>' : '') + '</td>' +
+            '<td class="text-center">' + badgeGrup(t.grup) + '</td>' +
+            '<td style="font-size:11px;font-weight:700;color:#475569;">' + t.user + '</td>' +
+            '<td class="mono text-right fw-bold text-emerald" style="white-space:nowrap;">' + (t.masuk > 0 ? formatRp(t.masuk) : "-") + '</td>' +
+            '<td class="mono text-right fw-bold text-rose" style="white-space:nowrap;">' + (t.keluar > 0 ? formatRp(t.keluar) : "-") + '</td>' +
+            '<td class="mono text-right fw-bold" style="background:var(--emerald-soft);white-space:nowrap;">' + formatRp(t.saldo) + '</td>' +
+            aksiCell +
+          '</tr>';
+        }).join("");
+      }
+
+      tbody.innerHTML = rowsHtml;
+    }
+
+    function renderBulananTab(preData) {
+      var data = preData || computeAll();
+      var activeMonths = data.monthlyList.filter(function (m) { return m.count > 0; });
+      var div = activeMonths.length || 1;
+      var avgIn = data.totalMasuk / div;
+      var avgOut = data.totalKeluar / div;
+
+      document.getElementById("bulanan-avg-in").textContent = formatRp(avgIn);
+      document.getElementById("bulanan-avg-note").textContent = "Rata-rata dari " + activeMonths.length + " bulan aktif";
+      document.getElementById("bulanan-avg-out").textContent = formatRp(avgOut);
+      document.getElementById("bulanan-avg-net").textContent = formatRp(avgIn - avgOut);
+
+      var tbody = document.getElementById("bulanan-tbody");
+      if (!tbody) return;
+
+      if (data.monthlyList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center" style="padding:28px;color:var(--text-muted);">Tidak ada bulan dalam periode ini.</td></tr>';
+        return;
+      }
+
+      if (!data.monthlyList.some(function (m) { return m.key === selectedMonthKey; })) {
+        selectedMonthKey = (activeMonths[0] || data.monthlyList[0]).key;
+      }
+
+      tbody.innerHTML = data.monthlyList.map(function (m) {
+        var isSel = m.key === selectedMonthKey;
+        return '<tr onclick="selectMonth(\'' + m.key + '\')" style="cursor:pointer;' + (isSel ? 'background:var(--emerald-soft);' : '') + '">' +
+          '<td class="fw-bold">' + m.label + '</td>' +
+          '<td class="mono text-center">' + m.count + '</td>' +
+          '<td class="mono text-right">' + formatRp(m.saldoAwal) + '</td>' +
+          '<td class="mono text-right text-emerald fw-bold">' + formatRp(m.masuk) + '</td>' +
+          '<td class="mono text-right text-rose fw-bold">' + formatRp(m.keluar) + '</td>' +
+          '<td class="mono text-right fw-bold">' + formatRp(m.saldoAkhir) + '</td>' +
+          '<td class="text-center"><span class="btn btn-sm ' + (isSel ? 'btn-primary' : 'btn-secondary') + '">Lihat</span></td>' +
+        '</tr>';
+      }).join("");
+
+      var activeM = data.monthlyList.find(function (m) { return m.key === selectedMonthKey; }) || data.monthlyList[0];
+      document.getElementById("bulanan-detail-title").textContent = "Rincian Transaksi Bulan " + activeM.label;
+      document.getElementById("bulanan-detail-badge").textContent = activeM.count + " Transaksi";
+
+      var detBody = document.getElementById("bulanan-detail-tbody");
+      if (activeM.txs.length === 0) {
+        detBody.innerHTML = '<tr><td colspan="7" class="text-center" style="padding:24px;color:var(--text-muted);">Belum ada transaksi pada bulan ' + activeM.label + '.</td></tr>';
+      } else {
+        detBody.innerHTML = activeM.txs.map(function (t) {
+          return '<tr>' +
+            '<td class="mono text-center">' + t.no + '</td>' +
+            '<td class="mono">' + formatDateID(t.tanggal) + '</td>' +
+            '<td class="fw-bold">' + t.keterangan + '</td>' +
+            '<td class="text-center">' + badgeGrup(t.grup) + '</td>' +
+            '<td style="font-size:11px;font-weight:700;">' + t.user + '</td>' +
+            '<td class="mono text-right text-emerald fw-bold">' + (t.masuk > 0 ? formatRp(t.masuk) : "-") + '</td>' +
+            '<td class="mono text-right text-rose fw-bold">' + (t.keluar > 0 ? formatRp(t.keluar) : "-") + '</td>' +
+          '</tr>';
+        }).join("");
+      }
+    }
+
+    function selectMonth(k) {
+      selectedMonthKey = k;
+      renderBulananTab();
+    }
+
+    // 8. TAB 4: PER BIDANG / GRUP (100% INTERAKTIF & REKONSILIASI AUDIT)
+    function getBidangTxsForMode(data, code) {
+      var base = data.periodTxs.filter(function (t) { return t.grup === code; });
+      if (state.fieldMode !== "EXCEL_SHEET") return base;
+
+      if (data.period.start <= "2026-07-06" && data.period.end >= "2026-08-11") {
+        if (code === "DSN") {
+          return base.filter(function (t) { return !(t.isDefault && (t.no === 3 || t.no === 4)); });
+        }
+        if (code === "RT") {
+          var list = [];
+          base.forEach(function (t) {
+            list.push(t);
+            if (t.isDefault && t.no === 24) {
+              list.push(Object.assign({}, t, { keterangan: "SUBSIDI RT01 BULAN JULY 2026 (DUPLIKAT SHEET RT EXCEL)" }));
+            }
+          });
+          return list;
+        }
+        if (code === "PBGN") {
+          var pList = base.slice();
+          var lamp = data.periodTxs.find(function (t) { return t.isDefault && t.no === 4; });
+          if (lamp) {
+            pList.unshift(Object.assign({}, lamp, { grup: "PBGN", keterangan: "PENGGANTIAN LAMPU BALAI DUSUN (TERCATAT DI SHEET PEMBANGUNAN)" }));
+          }
+          return pList;
+        }
+      }
+      return base;
+    }
+
+    function renderBidangTab(preData) {
+      var data = preData || computeAll();
+      var isExcel = state.fieldMode === "EXCEL_SHEET";
+      var map = isExcel ? data.bidangExcel : data.bidangMaster;
+
+      // Sync mode buttons
+      var bM = document.getElementById("mode-btn-master");
+      var bE = document.getElementById("mode-btn-excel");
+      if (bM && bE) {
+        bM.className = !isExcel ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
+        bE.className = isExcel ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
+      }
+
+      var totalKeluarAll = ALL_BIDANG_CODES.reduce(function (s, c) { return s + (map[c] ? map[c].keluar : 0); }, 0);
+      var totalMasukAll = ALL_BIDANG_CODES.reduce(function (s, c) { return s + (map[c] ? map[c].masuk : 0); }, 0);
+      var totalTxAll = ALL_BIDANG_CODES.reduce(function (s, c) { return s + (map[c] ? map[c].count : 0); }, 0);
+
+      // 1. Render 9 Kartu Bidang
+      var cardsBox = document.getElementById("bidang-cards-container");
+      if (cardsBox) {
+        cardsBox.innerHTML = ALL_BIDANG_CODES.map(function (c) {
+          var g = map[c];
+          var isSel = selectedBidangCode === c;
+          var pct = totalKeluarAll > 0 ? ((g.keluar / totalKeluarAll) * 100).toFixed(1).replace(".", ",") : "0,0";
+          return '<div class="bidang-card' + (isSel ? ' selected' : '') + '" onclick="selectBidang(\'' + c + '\')">' +
+            '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
+              '<div style="display:flex;align-items:center;gap:8px;">' +
+                '<span style="width:11px;height:11px;border-radius:50%;background:' + g.color + ';display:inline-block;"></span>' +
+                '<div>' +
+                  '<div style="font-size:10px;font-weight:800;color:var(--text-muted);">' + c + '</div>' +
+                  '<div style="font-size:14px;font-weight:800;">' + g.name + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<span class="badge mono" style="background:#f1f5f9;color:#334155;">' + g.count + ' Tx</span>' +
+            '</div>' +
+            '<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:12px;">' +
+              '<div><span style="font-size:10px;color:var(--text-muted);display:block;">MASUK</span><strong class="mono text-emerald">' + formatRp(g.masuk) + '</strong></div>' +
+              '<div class="text-right"><span style="font-size:10px;color:var(--text-muted);display:block;">KELUAR (' + pct + '%)</span><strong class="mono text-rose">' + formatRp(g.keluar) + '</strong></div>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+      }
+
+      // 2. Render SVG Bar Chart & Tabel Rekap 9 Bidang
+      renderBidangBarSVG("svg-bidang-chart", map);
+
+      var rBody = document.getElementById("bidang-rekap-tbody");
+      var rFoot = document.getElementById("bidang-rekap-tfoot");
+      if (rBody && rFoot) {
+        rBody.innerHTML = ALL_BIDANG_CODES.map(function (c) {
+          var g = map[c];
+          var pct = totalKeluarAll > 0 ? ((g.keluar / totalKeluarAll) * 100).toFixed(1).replace(".", ",") + "%" : "0,0%";
+          var selStyle = selectedBidangCode === c ? ' style="background:var(--emerald-soft);cursor:pointer;"' : ' style="cursor:pointer;"';
+          return '<tr onclick="selectBidang(\'' + c + '\')"' + selStyle + '>' +
+            '<td>' + badgeGrup(c) + ' <strong>' + g.name + '</strong></td>' +
+            '<td class="mono text-center">' + g.count + '</td>' +
+            '<td class="mono text-right text-emerald fw-bold">' + (g.masuk > 0 ? formatRp(g.masuk) : "-") + '</td>' +
+            '<td class="mono text-right text-rose fw-bold">' + (g.keluar > 0 ? formatRp(g.keluar) : "-") + '</td>' +
+            '<td class="mono text-right">' + pct + '</td>' +
+          '</tr>';
+        }).join("");
+
+        rFoot.innerHTML = '<tr>' +
+          '<td>TOTAL SEMUA BIDANG</td>' +
+          '<td class="mono text-center">' + totalTxAll + '</td>' +
+          '<td class="mono text-right text-emerald">' + formatRp(totalMasukAll) + '</td>' +
+          '<td class="mono text-right text-rose">' + formatRp(totalKeluarAll) + '</td>' +
+          '<td class="mono text-right">100,0%</td>' +
+        '</tr>';
+      }
+
+      // 3. Filter Pills
+      var pillsBox = document.getElementById("bidang-filter-pills");
+      if (pillsBox) {
+        var pillItems = [{ code: "ALL", label: "SEMUA BIDANG (" + totalTxAll + ")" }].concat(
+          ALL_BIDANG_CODES.map(function (c) {
+            return { code: c, label: map[c].name.toUpperCase() + " (" + c + ")" };
+          })
+        );
+        pillsBox.innerHTML = pillItems.map(function (p) {
+          var act = selectedBidangCode === p.code ? " active" : "";
+          return '<button type="button" class="pill-btn' + act + '" onclick="selectBidang(\'' + p.code + '\')">' + p.label + '</button>';
+        }).join("");
+      }
+
+      // 4. Rincian Bidang Terpilih
+      var txsList = [];
+      var sMasuk = 0, sKeluar = 0, sTitle = "";
+      if (selectedBidangCode === "ALL") {
+        ALL_BIDANG_CODES.forEach(function (c) {
+          txsList = txsList.concat(getBidangTxsForMode(data, c));
+        });
+        txsList.sort(function (a, b) {
+          if (a.no !== b.no) return a.no - b.no;
+          return a.tanggal < b.tanggal ? -1 : (a.tanggal > b.tanggal ? 1 : 0);
+        });
+        sMasuk = totalMasukAll;
+        sKeluar = totalKeluarAll;
+        sTitle = "SEMUA BIDANG (9 GRUP)";
+      } else {
+        var gObj = map[selectedBidangCode];
+        txsList = getBidangTxsForMode(data, selectedBidangCode);
+        sMasuk = gObj.masuk;
+        sKeluar = gObj.keluar;
+        sTitle = gObj.name.toUpperCase() + " (" + gObj.code + ")";
+      }
+
+      document.getElementById("bidang-active-pill").textContent = "Menampilkan: " + sTitle;
+
+      // Audit box
+      var auditBox = document.getElementById("bidang-audit-box");
+      if (auditBox) {
+        if (selectedBidangCode === "ALL" && isExcel) {
+          auditBox.style.display = "block";
+          auditBox.innerHTML = '<strong>Catatan Audit Rekonsiliasi Excel (Selisih Rp 116.000):</strong> Pada Tabel Sheet Bidang Excel, total pengeluaran tercatat <strong>Rp 49.146.180</strong> dibanding <strong>Rp 49.262.180</strong> di Buku Kas Master karena perbedaan pada sheet <strong>DUSUN</strong> (-Rp 720.000), sheet <strong>RT</strong> (+Rp 500.000 duplikat subsidi RT01 Juli), dan sheet <strong>PEMBANGUNAN</strong> (+Rp 104.000 item lampu balai dusun).';
+        } else if (selectedBidangCode !== "ALL" && DEFAULT_DATA.excelAuditNotes[selectedBidangCode]) {
+          auditBox.style.display = "block";
+          auditBox.innerHTML = '<strong>Catatan Audit Rekonsiliasi Excel (' + sTitle + '):</strong> ' + DEFAULT_DATA.excelAuditNotes[selectedBidangCode];
+        } else {
+          auditBox.style.display = "none";
+        }
+      }
+
+      var sNet = sMasuk - sKeluar;
+      document.getElementById("bidang-selected-kpis").innerHTML =
+        '<div class="card"><div class="kpi-title">Pemasukan — ' + sTitle + '</div><div class="kpi-value mono text-emerald">' + formatRp(sMasuk) + '</div></div>' +
+        '<div class="card"><div class="kpi-title">Pengeluaran — ' + sTitle + '</div><div class="kpi-value mono text-rose">' + formatRp(sKeluar) + '</div></div>' +
+        '<div class="card"><div class="kpi-title">Surplus / Defisit Neto</div><div class="kpi-value mono ' + (sNet >= 0 ? 'text-emerald' : 'text-rose') + '">' + formatRp(sNet) + '</div></div>';
+
+      document.getElementById("bidang-detail-heading").textContent = "Rincian Transaksi Bidang " + sTitle;
+      document.getElementById("bidang-detail-sub").textContent = "Menampilkan " + txsList.length + " transaksi pada periode " + data.period.label;
+
+      var dBody = document.getElementById("bidang-detail-tbody");
+      if (txsList.length === 0) {
+        dBody.innerHTML = '<tr><td colspan="8" class="text-center" style="padding:28px;color:var(--text-muted);">Belum ada transaksi untuk ' + sTitle + ' pada periode ini.</td></tr>';
+      } else {
+        var fBal = 0;
+        dBody.innerHTML = txsList.map(function (t, i) {
+          fBal += (t.masuk - t.keluar);
+          return '<tr>' +
+            '<td class="mono text-center">' + (i + 1) + '</td>' +
+            '<td class="mono" style="white-space:nowrap;">' + formatDateID(t.tanggal) + '</td>' +
+            '<td class="fw-bold">' + t.keterangan + '</td>' +
+            '<td class="text-center">' + badgeGrup(t.grup) + '</td>' +
+            '<td style="font-size:11px;font-weight:700;">' + t.user + '</td>' +
+            '<td class="mono text-right text-emerald fw-bold">' + (t.masuk > 0 ? formatRp(t.masuk) : "-") + '</td>' +
+            '<td class="mono text-right text-rose fw-bold">' + (t.keluar > 0 ? formatRp(t.keluar) : "-") + '</td>' +
+            '<td class="mono text-right fw-bold" style="background:var(--emerald-soft);">' + formatRp(fBal) + '</td>' +
+          '</tr>';
+        }).join("");
+      }
+    }
+
+    function renderLaporanTab(preData) {
+      var data = preData || computeAll();
+      var isExcel = state.fieldMode === "EXCEL_SHEET";
+      var map = isExcel ? data.bidangExcel : data.bidangMaster;
+
+      var rM = document.getElementById("rep-mode-master");
+      var rE = document.getElementById("rep-mode-excel");
+      if (rM && rE) {
+        rM.className = !isExcel ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
+        rE.className = isExcel ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
+      }
+
+      document.getElementById("rep-title").textContent = "LAPORAN KAS DUSUN SEJO PERIODE " + data.period.label;
+      document.getElementById("rep-subtitle").textContent = "Rentang Tanggal: " + formatDateID(data.period.start) + " s/d " + formatDateID(data.period.end) + " • Pertanggungjawaban Keuangan Kas Dusun Sejo";
+      document.getElementById("rep-out-heading").textContent = "II. Rincian Pengeluaran Kas Per Bidang (" + (isExcel ? "Tabel Sheet Excel" : "Buku Kas Master") + ")";
+      document.getElementById("rep-sign-place").textContent = "Dusun Sejo, Periode " + data.period.label;
+
+      document.getElementById("rep-awal").textContent = formatRp(data.saldoAwalPeriode);
+      document.getElementById("rep-masuk").textContent = formatRp(data.totalMasuk);
+      document.getElementById("rep-keluar").textContent = formatRp(data.totalKeluar);
+      document.getElementById("rep-total-all").textContent = formatRp(data.totalKeseluruhan);
+      document.getElementById("rep-hutang").textContent = formatRp(data.hutangSisa);
+      document.getElementById("rep-extdus").textContent = formatRp(data.totalLain2Periode);
+
+      document.getElementById("rep-pos-bca").textContent = formatRp(data.saldoBCA);
+      document.getElementById("rep-pos-tunai").textContent = formatRp(data.saldoAkhirTunai);
+      document.getElementById("rep-pos-total").textContent = formatRp(data.totalKeseluruhan);
+      document.getElementById("rep-pos-hutang-desc").textContent = "Pinjaman Pompa Air RT 04 (Kredit " + formatRp(data.hutangKredit) + " | Angsuran " + formatRp(data.hutangDebet) + ")";
+      document.getElementById("rep-pos-hutang-sisa").textContent = formatRp(data.hutangSisa);
+
+      var inItems = ALL_BIDANG_CODES.map(function (c) { return map[c]; }).filter(function (g) { return g && g.masuk > 0; });
+      document.getElementById("rep-in-tbody").innerHTML = inItems.length > 0
+        ? inItems.map(function (g) {
+            var cnt = data.periodTxs.filter(function (t) { return t.grup === g.code && t.masuk > 0; }).length;
+            return '<tr><td class="fw-bold">' + g.code + '</td><td>' + g.name + '</td><td class="mono text-center">' + cnt + '</td><td class="mono text-right fw-bold">' + formatRp(g.masuk) + '</td></tr>';
+          }).join("")
+        : '<tr><td colspan="4" class="text-center" style="color:var(--text-muted);">Tidak ada pemasukan pada periode ini.</td></tr>';
+      document.getElementById("rep-in-total").textContent = formatRp(data.totalMasuk);
+
+      var outItems = ALL_BIDANG_CODES.map(function (c) { return map[c]; }).filter(function (g) { return g && g.keluar > 0; });
+      var totalOutRep = outItems.reduce(function (s, g) { return s + g.keluar; }, 0);
+      document.getElementById("rep-out-tbody").innerHTML = outItems.length > 0
+        ? outItems.map(function (g) {
+            var cnt = isExcel ? g.count : data.periodTxs.filter(function (t) { return t.grup === g.code && t.keluar > 0; }).length;
+            return '<tr><td class="fw-bold">' + g.code + '</td><td>' + g.name + '</td><td class="mono text-center">' + cnt + '</td><td class="mono text-right fw-bold">' + formatRp(g.keluar) + '</td></tr>';
+          }).join("")
+        : '<tr><td colspan="4" class="text-center" style="color:var(--text-muted);">Tidak ada pengeluaran pada periode ini.</td></tr>';
+      document.getElementById("rep-out-total").textContent = formatRp(totalOutRep);
+
+      document.getElementById("rep-lain2-tbody").innerHTML = data.lain2Filtered.length > 0
+        ? data.lain2Filtered.map(function (item, idx) {
+            return '<tr><td class="mono text-center">' + (idx + 1) + '</td><td class="mono">' + formatDateID(item.tanggal) + '</td><td>' + item.keterangan + '</td><td class="mono text-right fw-bold">' + formatRp(item.masuk) + '</td></tr>';
+          }).join("")
+        : '<tr><td colspan="4" class="text-center" style="color:var(--text-muted);">Tidak ada transfer EXTDUS pada periode ini.</td></tr>';
+      document.getElementById("rep-lain2-total").textContent = formatRp(data.totalLain2Periode);
+    }
+
+    // 10. EVENT HANDLERS (NAVIGATION, PERIOD, CRUD, MODALS)
+    var PAGE_HEADINGS = {
+      overview: "Ringkasan Keuangan & Grafik",
+      master:   "Buku Kas Master (Sheet: Master)",
+      bulanan:  "Rekapitulasi Bulanan (Sheet: Bulanan)",
+      bidang:   "Rekap Per Bidang (Grup)",
+      hutang:   "Hutang Piutang & Transfer EXTDUS",
+      laporan:  "Laporan Resmi Kas Dusun Sejo (Sheet: Laporan)"
+    };
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-panel").forEach(function (el) {
+        el.classList.remove("active");
+      });
+      var target = document.getElementById("tab-" + tabId);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach(function (btn) {
+        if (btn.getAttribute("data-tab") === tabId) btn.classList.add("active");
+        else btn.classList.remove("active");
+      });
+
+      var heading = document.getElementById("page-heading");
+      if (heading && PAGE_HEADINGS[tabId]) heading.textContent = PAGE_HEADINGS[tabId];
+
+      var sb = document.getElementById("sidebar");
+      var bd = document.getElementById("sidebar-backdrop");
+      if (sb && sb.classList.contains("open")) {
+        sb.classList.remove("open");
+        if (bd) bd.classList.remove("open");
+      }
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById("sidebar").classList.toggle("open");
+      document.getElementById("sidebar-backdrop").classList.toggle("open");
+    }
+
+    function setPeriodPreset(id) {
+      var found = PERIOD_PRESETS.find(function (p) { return p.id === id; });
+      if (!found) return;
+      state.period = { presetId: found.id, label: found.label, start: found.start, end: found.end };
+      saveState();
+      renderAll();
+      showToast("Periode diatur ke: " + found.label);
+    }
+
+    function applyCustomPeriod() {
+      var lbl = (document.getElementById("input-period-label").value || "").trim().toUpperCase();
+      var start = document.getElementById("input-period-start").value;
+      var end = document.getElementById("input-period-end").value;
+      if (!start || !end) {
+        showToast("Harap isi Dari Tanggal dan Sampai Tanggal.", true);
+        return;
+      }
+      if (start > end) {
+        var tmp = start; start = end; end = tmp;
+      }
+      var finalLbl = lbl || (formatDateID(start).toUpperCase() + " – " + formatDateID(end).toUpperCase());
+      state.period = { presetId: "CUSTOM", label: finalLbl, start: start, end: end };
+      saveState();
+      renderAll();
+      showToast("Periode diterapkan: " + finalLbl);
+    }
+
+    function openModal(id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.add("open");
+    }
+
+    function closeModal(id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.remove("open");
+    }
+
+    function handleAddTx(e) {
+      e.preventDefault();
+      if (!requireTreasurer()) return;
+      var tgl = document.getElementById("add-tx-tgl").value;
+      var grup = document.getElementById("add-tx-grup").value;
+      var ket = document.getElementById("add-tx-ket").value.trim().toUpperCase();
+      var usr = document.getElementById("add-tx-user").value.trim().toUpperCase();
+      var jenis = document.getElementById("add-tx-jenis").value;
+      var nom = parseInt(document.getElementById("add-tx-nominal").value, 10) || 0;
+      if (!tgl || !ket || !usr || nom <= 0) return;
+
+      var maxNo = state.txs.reduce(function (m, t) { return (Number(t.no) || 0) > m ? Number(t.no) : m; }, 0);
+      state.txs.push({
+        no: maxNo + 1,
+        tanggal: tgl,
+        keterangan: ket,
+        grup: grup,
+        user: usr,
+        masuk: jenis === "MASUK" ? nom : 0,
+        keluar: jenis === "KELUAR" ? nom : 0,
+        isDefault: false
+      });
+
+      if (tgl < state.period.start) { state.period.start = tgl; state.period.presetId = "CUSTOM"; }
+      if (tgl > state.period.end)   { state.period.end = tgl;   state.period.presetId = "CUSTOM"; }
+
+      document.getElementById("form-add-tx").reset();
+      document.getElementById("add-tx-tgl").value = tgl;
+      closeModal("modal-add-tx");
+      saveState();
+      renderAll();
+      showToast("Transaksi baru berhasil disimpan.");
+    }
+
+    function startInlineEdit(origIdx) {
+      if (!requireTreasurer()) return;
+      inlineEditIdx = origIdx;
+      renderMasterTable();
+    }
+
+    function cancelInlineEdit() {
+      inlineEditIdx = null;
+      renderMasterTable();
+    }
+
+    function saveInlineEdit(origIdx) {
+      if (!requireTreasurer()) return;
+      if (origIdx < 0 || origIdx >= state.txs.length) return;
+      var noVal = parseInt(document.getElementById("inl-no-" + origIdx).value, 10) || state.txs[origIdx].no;
+      var tgl = document.getElementById("inl-tgl-" + origIdx).value;
+      var ket = document.getElementById("inl-ket-" + origIdx).value.trim().toUpperCase();
+      var grup = document.getElementById("inl-grup-" + origIdx).value;
+      var usr = document.getElementById("inl-user-" + origIdx).value.trim().toUpperCase();
+      var masuk = Math.max(0, parseInt(document.getElementById("inl-masuk-" + origIdx).value, 10) || 0);
+      var keluar = Math.max(0, parseInt(document.getElementById("inl-keluar-" + origIdx).value, 10) || 0);
+
+      if (!tgl || !ket || !usr) {
+        showToast("Tanggal, Keterangan, dan User wajib diisi.", true);
+        return;
+      }
+
+      state.txs[origIdx] = Object.assign({}, state.txs[origIdx], {
+        no: noVal,
+        tanggal: tgl,
+        keterangan: ket,
+        grup: grup,
+        user: usr,
+        masuk: masuk,
+        keluar: keluar,
+        isEdited: true
+      });
+      inlineEditIdx = null;
+      saveState();
+      renderAll();
+      showToast("Transaksi No. " + noVal + " berhasil diperbarui.");
+    }
+
+    function openEditTxModal(origIdx) {
+      if (!requireTreasurer()) return;
+      if (origIdx < 0 || origIdx >= state.txs.length) return;
+      var t = state.txs[origIdx];
+      document.getElementById("edit-tx-idx").value = origIdx;
+      document.getElementById("edit-tx-no").value = t.no;
+      document.getElementById("edit-tx-tgl").value = t.tanggal;
+      document.getElementById("edit-tx-grup").value = normalizeGrup(t.grup);
+      document.getElementById("edit-tx-ket").value = t.keterangan;
+      document.getElementById("edit-tx-user").value = t.user;
+      if ((Number(t.keluar) || 0) > 0 && (Number(t.masuk) || 0) === 0) {
+        document.getElementById("edit-tx-jenis").value = "KELUAR";
+        document.getElementById("edit-tx-nominal").value = t.keluar;
+      } else {
+        document.getElementById("edit-tx-jenis").value = "MASUK";
+        document.getElementById("edit-tx-nominal").value = t.masuk || 0;
+      }
+      openModal("modal-edit-tx");
+    }
+
+    function handleEditTxModal(e) {
+      e.preventDefault();
+      if (!requireTreasurer()) return;
+      var origIdx = parseInt(document.getElementById("edit-tx-idx").value, 10);
+      if (isNaN(origIdx) || origIdx < 0 || origIdx >= state.txs.length) return;
+      var noVal = parseInt(document.getElementById("edit-tx-no").value, 10) || state.txs[origIdx].no;
+      var tgl = document.getElementById("edit-tx-tgl").value;
+      var grup = document.getElementById("edit-tx-grup").value;
+      var ket = document.getElementById("edit-tx-ket").value.trim().toUpperCase();
+      var usr = document.getElementById("edit-tx-user").value.trim().toUpperCase();
+      var jenis = document.getElementById("edit-tx-jenis").value;
+      var nom = Math.max(0, parseInt(document.getElementById("edit-tx-nominal").value, 10) || 0);
+
+      state.txs[origIdx] = Object.assign({}, state.txs[origIdx], {
+        no: noVal,
+        tanggal: tgl,
+        grup: grup,
+        keterangan: ket,
+        user: usr,
+        masuk: jenis === "MASUK" ? nom : 0,
+        keluar: jenis === "KELUAR" ? nom : 0,
+        isEdited: true
+      });
+      inlineEditIdx = null;
+      closeModal("modal-edit-tx");
+      saveState();
+      renderAll();
+      showToast("Perubahan transaksi berhasil disimpan.");
+    }
+
+    function openDeleteTxModal(origIdx) {
+      if (!requireTreasurer()) return;
+      if (origIdx < 0 || origIdx >= state.txs.length) return;
+      var t = state.txs[origIdx];
+      document.getElementById("delete-tx-idx").value = origIdx;
+      document.getElementById("delete-tx-info").innerHTML =
+        '<div><strong>No #' + t.no + '</strong> • ' + formatDateID(t.tanggal) + ' (' + normalizeGrup(t.grup) + ')</div>' +
+        '<div style="margin:4px 0;font-weight:700;">' + t.keterangan + '</div>' +
+        '<div>Nominal: <strong>' + (t.masuk > 0 ? "Masuk " + formatRp(t.masuk) : "Keluar " + formatRp(t.keluar)) + '</strong></div>';
+      openModal("modal-delete-tx");
+    }
+
+    function confirmDeleteTx() {
+      if (!requireTreasurer()) return;
+      var origIdx = parseInt(document.getElementById("delete-tx-idx").value, 10);
+      closeModal("modal-delete-tx");
+      if (!isNaN(origIdx) && origIdx >= 0 && origIdx < state.txs.length) {
+        if (inlineEditIdx === origIdx) inlineEditIdx = null;
+        state.txs.splice(origIdx, 1);
+        saveState();
+        renderAll();
+        showToast("Transaksi berhasil dihapus.");
+      }
+    }
+
+    function openClearAllModal() {
+      if (!requireTreasurer()) return;
+      openModal("modal-clear-all");
+    }
+
+    function confirmClearAll() {
+      if (!requireTreasurer()) return;
+      var radio = document.querySelector('input[name="clear-scope"]:checked');
+      var scope = radio ? radio.value : "MASTER_ONLY";
+      inlineEditIdx = null;
+      state.txs = [];
+      if (scope === "ALL_DATA") {
+        state.saldoRekeningBCA = 0;
+        state.lain2 = [];
+        state.hutang = { kredit: 0, riwayat: [] };
+      }
+      closeModal("modal-clear-all");
+      saveState();
+      renderAll();
+      showToast("Data berhasil dikosongkan. Klik 'Reset Excel' kapan saja untuk memulihkan.", true);
+    }
+
+    function openEditBcaModal() {
+      if (!requireTreasurer()) return;
+      document.getElementById("input-bca-amount").value = state.saldoRekeningBCA;
+      openModal("modal-edit-bca");
+    }
+
+    function handleEditBca(e) {
+      e.preventDefault();
+      if (!requireTreasurer()) return;
+      var val = parseInt(document.getElementById("input-bca-amount").value, 10);
+      if (!isNaN(val) && val >= 0) {
+        state.saldoRekeningBCA = val;
+        closeModal("modal-edit-bca");
+        saveState();
+        renderAll();
+        showToast("Saldo Rekening BCA diperbarui.");
+      }
+    }
+
+    function handleAddInstallment(e) {
+      e.preventDefault();
+      if (!requireTreasurer()) return;
+      var tgl = document.getElementById("inst-tgl").value;
+      var ket = document.getElementById("inst-ket").value.trim().toUpperCase();
+      var nom = parseInt(document.getElementById("inst-nominal").value, 10) || 0;
+      if (!tgl || !ket || nom <= 0) return;
+      state.hutang.riwayat.push({ tanggal: tgl, jenis: ket, jumlah: nom, isKredit: false });
+      closeModal("modal-installment");
+      saveState();
+      renderAll();
+      showToast("Angsuran Pompa Air RT 04 berhasil dicatat.");
+    }
+
+    function handleAddLain2(e) {
+      e.preventDefault();
+      if (!requireTreasurer()) return;
+      var tgl = document.getElementById("l2-tgl").value;
+      var ket = document.getElementById("l2-ket").value.trim().toUpperCase();
+      var nom = parseInt(document.getElementById("l2-nominal").value, 10) || 0;
+      if (!tgl || !ket || nom <= 0) return;
+      state.lain2.push({ tanggal: tgl, keterangan: ket, grup: "EXTDUS", masuk: nom });
+      closeModal("modal-add-lain2");
+      saveState();
+      renderAll();
+      showToast("Dana masuk transfer EXTDUS berhasil ditambahkan.");
+    }
+
+    function confirmResetExcel() {
+      if (!requireTreasurer()) return;
+      SafeStorage.del(STORAGE_KEY);
+      state = cloneDefaults();
+      inlineEditIdx = null;
+      closeModal("modal-reset");
+      renderAll();
+      showToast("Data berhasil dikembalikan 100% ke Kas Dusun Sejo (2).xlsx.");
+    }
+
+    function exportCSV() {
+      var data = computeAll();
+      var lines = ["NO,TANGGAL,KETERANGAN,GRUP,USER,MASUK,KELUAR,SALDO"];
+      data.periodTxs.forEach(function (t) {
+        var ketClean = '"' + String(t.keterangan || "").replace(/"/g, '""') + '"';
+        var usrClean = '"' + String(t.user || "").replace(/"/g, '""') + '"';
+        lines.push([t.no, t.tanggal, ketClean, t.grup, usrClean, t.masuk, t.keluar, t.saldo].join(","));
+      });
+      var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "Buku_Kas_Master_Dusun_Sejo.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast("File CSV Buku Kas Master berhasil diekspor.");
+    }
+
+    // =====================================================================
+    // 11. BUILT-IN EXCEL (.XLSX / .CSV) PARSER ENGINE (ZERO CDN DEPENDENCY)
+    // =====================================================================
+    function openImportExcelModal() {
+      if (!requireTreasurer()) return;
+      pendingExcelImport = null;
+      document.getElementById("input-excel-file").value = "";
+      document.getElementById("excel-preview-panel").style.display = "none";
+      document.getElementById("btn-apply-excel").disabled = true;
+      openModal("modal-import-excel");
+    }
+
+    function handleExcelDragOver(e) {
+      e.preventDefault();
+      document.getElementById("excel-dropzone").classList.add("dragover");
+    }
+
+    function handleExcelDragLeave(e) {
+      e.preventDefault();
+      document.getElementById("excel-dropzone").classList.remove("dragover");
+    }
+
+    function handleExcelDrop(e) {
+      e.preventDefault();
+      document.getElementById("excel-dropzone").classList.remove("dragover");
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        processUploadedSpreadsheet(e.dataTransfer.files[0]);
+      }
+    }
+
+    function handleExcelFileSelect(e) {
+      if (e.target && e.target.files && e.target.files.length > 0) {
+        processUploadedSpreadsheet(e.target.files[0]);
+      }
+    }
+
+    function excelSerialToISO(val) {
+      if (val === null || val === undefined || val === "") return "";
+      var s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      var m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+      if (m) {
+        var d = String(m[1]).padStart(2, "0");
+        var mo = String(m[2]).padStart(2, "0");
+        var y = m[3].length === 2 ? "20" + m[3] : m[3];
+        return y + "-" + mo + "-" + d;
+      }
+      var num = Number(s);
+      if (!isNaN(num) && num > 20000 && num < 80000) {
+        var utcDays = Math.floor(num - 25569);
+        var dt = new Date(utcDays * 86400 * 1000);
+        if (!isNaN(dt.getTime())) {
+          return dt.toISOString().slice(0, 10);
+        }
+      }
+      return "";
+    }
+
+    function parseCleanNumber(val) {
+      if (typeof val === "number") return Math.round(val);
+      if (!val) return 0;
+      var s = String(val).replace(/[^0-9\-]/g, "");
+      return parseInt(s, 10) || 0;
+    }
+
+    function parseCSVLines(text) {
+      var rows = [];
+      var cur = [], cell = "", inQuotes = false;
+      for (var i = 0; i < text.length; i++) {
+        var ch = text[i];
+        var next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { cell += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ',' || ch === ';') { cur.push(cell.trim()); cell = ""; }
+          else if (ch === '\r' && next === '\n') { cur.push(cell.trim()); rows.push(cur); cur = []; cell = ""; i++; }
+          else if (ch === '\n' || ch === '\r') { cur.push(cell.trim()); rows.push(cur); cur = []; cell = ""; }
+          else { cell += ch; }
+        }
+      }
+      if (cell.length > 0 || cur.length > 0) {
+        cur.push(cell.trim());
+        rows.push(cur);
+      }
+      return rows;
+    }
+
+    function colLettersToIndex(letters) {
+      var res = 0;
+      for (var i = 0; i < letters.length; i++) {
+        res = res * 26 + (letters.charCodeAt(i) - 64);
+      }
+      return res - 1;
+    }
+
+    async function readZipEntries(arrayBuffer) {
+      var view = new DataView(arrayBuffer);
+      var bytes = new Uint8Array(arrayBuffer);
+      var eocdOffset = -1;
+      for (var i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+        if (view.getUint32(i, true) === 0x06054b50) {
+          eocdOffset = i;
+          break;
+        }
+      }
+      if (eocdOffset === -1) throw new Error("Format file ZIP/XLSX tidak valid.");
+
+      var cdSize = view.getUint32(eocdOffset + 12, true);
+      var cdOffset = view.getUint32(eocdOffset + 16, true);
+      var decoder = new TextDecoder("utf-8");
+      var files = {};
+      var ptr = cdOffset;
+
+      while (ptr < cdOffset + cdSize) {
+        if (view.getUint32(ptr, true) !== 0x02014b50) break;
+        var method = view.getUint16(ptr + 10, true);
+        var compSize = view.getUint32(ptr + 20, true);
+        var nameLen = view.getUint16(ptr + 28, true);
+        var extraLen = view.getUint16(ptr + 30, true);
+        var commentLen = view.getUint16(ptr + 32, true);
+        var localHeaderOffset = view.getUint32(ptr + 42, true);
+        var fileName = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+
+        var lhNameLen = view.getUint16(localHeaderOffset + 26, true);
+        var lhExtraLen = view.getUint16(localHeaderOffset + 28, true);
+        var dataStart = localHeaderOffset + 30 + lhNameLen + lhExtraLen;
+        var compData = bytes.subarray(dataStart, dataStart + compSize);
+
+        if (method === 0) {
+          files[fileName] = decoder.decode(compData);
+        } else if (method === 8 && typeof DecompressionStream !== "undefined") {
+          var ds = new DecompressionStream("deflate-raw");
+          var writer = ds.writable.getWriter();
+          writer.write(compData);
+          writer.close();
+          var buf = await new Response(ds.readable).arrayBuffer();
+          files[fileName] = decoder.decode(buf);
+        }
+        ptr += 46 + nameLen + extraLen + commentLen;
+      }
+      return files;
+    }
+
+    function parseSheetXMLRows(xmlText, sharedStrings) {
+      var parser = new DOMParser();
+      var doc = parser.parseFromString(xmlText, "application/xml");
+      var rowNodes = doc.getElementsByTagName("row");
+      var matrix = [];
+      for (var r = 0; r < rowNodes.length; r++) {
+        var rowArr = [];
+        var cNodes = rowNodes[r].getElementsByTagName("c");
+        for (var c = 0; c < cNodes.length; c++) {
+          var cell = cNodes[c];
+          var ref = cell.getAttribute("r") || "";
+          var colMatch = ref.match(/^([A-Z]+)/);
+          var colIdx = colMatch ? colLettersToIndex(colMatch[1]) : c;
+          var tAttr = cell.getAttribute("t");
+          var vNode = cell.getElementsByTagName("v")[0];
+          var isNode = cell.getElementsByTagName("is")[0];
+          var val = "";
+          if (tAttr === "s" && vNode) {
+            var sIdx = parseInt(vNode.textContent, 10);
+            val = sharedStrings[sIdx] !== undefined ? sharedStrings[sIdx] : "";
+          } else if (tAttr === "inlineStr" && isNode) {
+            val = isNode.textContent || "";
+          } else if (vNode) {
+            val = vNode.textContent || "";
+          }
+          rowArr[colIdx] = val;
+        }
+        matrix.push(rowArr);
+      }
+      return matrix;
+    }
+
+    function extractTransactionsFromMatrix(matrix) {
+      var headerRowIdx = -1;
+      var colMap = { no: 0, tanggal: 1, keterangan: 2, grup: 3, user: 4, masuk: 5, keluar: 6 };
+
+      for (var r = 0; r < Math.min(20, matrix.length); r++) {
+        var row = matrix[r] || [];
+        var joined = row.map(function (x) { return String(x || "").toUpperCase(); }).join("|");
+        if (joined.indexOf("KETERANGAN") !== -1 && (joined.indexOf("MASUK") !== -1 || joined.indexOf("KELUAR") !== -1)) {
+          headerRowIdx = r;
+          row.forEach(function (cellVal, idx) {
+            var h = String(cellVal || "").trim().toUpperCase();
+            if (h === "NO" || h === "NO.") colMap.no = idx;
+            else if (h.indexOf("TANGGAL") !== -1 || h === "TGL") colMap.tanggal = idx;
+            else if (h.indexOf("KETERANGAN") !== -1 || h.indexOf("URAIAN") !== -1) colMap.keterangan = idx;
+            else if (h.indexOf("GRUP") !== -1 || h.indexOf("BIDANG") !== -1 || h.indexOf("KODE") !== -1) colMap.grup = idx;
+            else if (h.indexOf("USER") !== -1 || h.indexOf("PJ") !== -1) colMap.user = idx;
+            else if (h.indexOf("MASUK") !== -1 || h.indexOf("DEBET") !== -1) colMap.masuk = idx;
+            else if (h.indexOf("KELUAR") !== -1 || h.indexOf("KREDIT") !== -1) colMap.keluar = idx;
+          });
+          break;
+        }
+      }
+
+      var startRow = headerRowIdx >= 0 ? headerRowIdx + 1 : 1;
+      var parsedTxs = [];
+      for (var i = startRow; i < matrix.length; i++) {
+        var row = matrix[i] || [];
+        var ket = String(row[colMap.keterangan] || "").trim();
+        if (!ket || ket.toUpperCase().indexOf("TOTAL") === 0 || ket.toUpperCase().indexOf("JUMLAH") === 0) continue;
+
+        var tgl = excelSerialToISO(row[colMap.tanggal]);
+        var masuk = Math.max(0, parseCleanNumber(row[colMap.masuk]));
+        var keluar = Math.max(0, parseCleanNumber(row[colMap.keluar]));
+        if (!tgl && masuk === 0 && keluar === 0) continue;
+
+        var noNum = parseInt(String(row[colMap.no] || "").replace(/\D/g, ""), 10) || (parsedTxs.length + 1);
+        var grup = normalizeGrup(row[colMap.grup] || "DSN");
+        var user = String(row[colMap.user] || "BENDAHARA").trim().toUpperCase();
+
+        parsedTxs.push({
+          no: noNum,
+          tanggal: tgl || "2026-07-01",
+          keterangan: ket.toUpperCase(),
+          grup: grup,
+          user: user,
+          masuk: masuk,
+          keluar: keluar,
+          isDefault: false
+        });
+      }
+      return parsedTxs;
+    }
+
+    async function processUploadedSpreadsheet(file) {
+      var name = file.name || "file";
+      var lower = name.toLowerCase();
+      try {
+        var txs = [];
+        var extraInfo = [];
+        var detectedBCA = null;
+        var detectedLain2 = null;
+        var detectedHutang = null;
+
+        if (lower.endsWith(".csv")) {
+          var txt = await file.text();
+          var matrix = parseCSVLines(txt);
+          txs = extractTransactionsFromMatrix(matrix);
+        } else if (lower.endsWith(".xlsx")) {
+          var buf = await file.arrayBuffer();
+          var zipFiles = await readZipEntries(buf);
+          var sharedStrings = [];
+          if (zipFiles["xl/sharedStrings.xml"]) {
+            var ssDoc = new DOMParser().parseFromString(zipFiles["xl/sharedStrings.xml"], "application/xml");
+            var siNodes = ssDoc.getElementsByTagName("si");
+            for (var s = 0; s < siNodes.length; s++) {
+              sharedStrings.push(siNodes[s].textContent || "");
+            }
+          }
+
+          // Map sheet names from workbook.xml
+          var sheetMap = {};
+          if (zipFiles["xl/workbook.xml"] && zipFiles["xl/_rels/workbook.xml.rels"]) {
+            var relDoc = new DOMParser().parseFromString(zipFiles["xl/_rels/workbook.xml.rels"], "application/xml");
+            var relTargets = {};
+            var rels = relDoc.getElementsByTagName("Relationship");
+            for (var rl = 0; rl < rels.length; rl++) {
+              relTargets[rels[rl].getAttribute("Id")] = "xl/" + rels[rl].getAttribute("Target").replace(/^\/?xl\//, "");
+            }
+            var wbDoc = new DOMParser().parseFromString(zipFiles["xl/workbook.xml"], "application/xml");
+            var shNodes = wbDoc.getElementsByTagName("sheet");
+            for (var sh = 0; sh < shNodes.length; sh++) {
+              var sName = (shNodes[sh].getAttribute("name") || "").toUpperCase();
+              var rId = shNodes[sh].getAttribute("r:id");
+              if (rId && relTargets[rId]) sheetMap[sName] = relTargets[rId];
+            }
+          }
+
+          var masterPath = sheetMap["MASTER"] || "xl/worksheets/sheet1.xml";
+          if (zipFiles[masterPath]) {
+            var mMatrix = parseSheetXMLRows(zipFiles[masterPath], sharedStrings);
+            txs = extractTransactionsFromMatrix(mMatrix);
+          }
+
+          // Check LAIN2 sheet
+          if (sheetMap["LAIN2"] && zipFiles[sheetMap["LAIN2"]]) {
+            var l2Matrix = parseSheetXMLRows(zipFiles[sheetMap["LAIN2"]], sharedStrings);
+            var l2Items = [];
+            l2Matrix.forEach(function (row) {
+              var tgl = excelSerialToISO(row[1]);
+              var ket = String(row[2] || "").trim().toUpperCase();
+              var nom = parseCleanNumber(row[4]);
+              if (tgl && ket && nom > 0 && ket.indexOf("TOTAL") === -1) {
+                l2Items.push({ tanggal: tgl, keterangan: ket, grup: "EXTDUS", masuk: nom });
+              }
+            });
+            if (l2Items.length > 0) {
+              detectedLain2 = l2Items;
+              extraInfo.push("Sheet LAIN2 (" + l2Items.length + " transfer EXTDUS)");
+            }
+          }
+
+          // Check HUTANG sheet
+          if (sheetMap["HUTANG"] && zipFiles[sheetMap["HUTANG"]]) {
+            var hMatrix = parseSheetXMLRows(zipFiles[sheetMap["HUTANG"]], sharedStrings);
+            var hRiwayat = [];
+            var hKredit = 0;
+            hMatrix.forEach(function (row) {
+              var tgl = excelSerialToISO(row[1]);
+              var jenis = String(row[2] || "").trim().toUpperCase();
+              var kr = parseCleanNumber(row[3]);
+              var db = parseCleanNumber(row[4]);
+              if (tgl && jenis && (kr > 0 || db > 0)) {
+                if (kr > 0) { hKredit += kr; hRiwayat.push({ tanggal: tgl, jenis: jenis, jumlah: kr, isKredit: true }); }
+                if (db > 0) { hRiwayat.push({ tanggal: tgl, jenis: jenis, jumlah: db, isKredit: false }); }
+              }
+            });
+            if (hRiwayat.length > 0) {
+              detectedHutang = { kredit: hKredit || 10000000, riwayat: hRiwayat };
+              extraInfo.push("Sheet HUTANG (" + hRiwayat.length + " mutasi pinjaman)");
+            }
+          }
+
+          // Check LAPORAN sheet for Saldo BCA
+          if (sheetMap["LAPORAN"] && zipFiles[sheetMap["LAPORAN"]]) {
+            var lapMatrix = parseSheetXMLRows(zipFiles[sheetMap["LAPORAN"]], sharedStrings);
+            lapMatrix.forEach(function (row) {
+              var lineStr = row.join(" ").toUpperCase();
+              if (lineStr.indexOf("BCA") !== -1) {
+                row.forEach(function (cell) {
+                  var n = parseCleanNumber(cell);
+                  if (n > 1000000) detectedBCA = n;
+                });
+              }
+            });
+            if (detectedBCA !== null) {
+              extraInfo.push("Saldo Rekening BCA (" + formatRp(detectedBCA) + ")");
+            }
+          }
+        } else {
+          showToast("Gunakan format file .xlsx atau .csv.", true);
+          return;
+        }
+
+        if (txs.length === 0) {
+          showToast("Tidak ditemukan baris transaksi valid pada file tersebut.", true);
+          return;
+        }
+
+        var sumIn = txs.reduce(function (s, t) { return s + t.masuk; }, 0);
+        var sumOut = txs.reduce(function (s, t) { return s + t.keluar; }, 0);
+
+        pendingExcelImport = {
+          fileName: name,
+          txs: txs,
+          bca: detectedBCA,
+          lain2: detectedLain2,
+          hutang: detectedHutang
+        };
+
+        document.getElementById("excel-file-name").textContent = "File: " + name;
+        document.getElementById("excel-parsed-badge").textContent = txs.length + " Transaksi Terbaca";
+        document.getElementById("excel-prev-in").textContent = formatRp(sumIn);
+        document.getElementById("excel-prev-out").textContent = formatRp(sumOut);
+        document.getElementById("excel-prev-bal").textContent = formatRp(sumIn - sumOut);
+        document.getElementById("excel-extra-sheets-info").textContent = extraInfo.length > 0
+          ? "Sheet pendukung terdeteksi: " + extraInfo.join(" • ")
+          : "Sheet utama transaksi Master siap diterapkan.";
+        document.getElementById("excel-preview-panel").style.display = "flex";
+        document.getElementById("btn-apply-excel").disabled = false;
+      } catch (err) {
+        showToast("Gagal membaca file Excel: " + (err && err.message ? err.message : "Format tidak dikenali"), true);
+      }
+    }
+
+    function applyImportedExcelData() {
+      if (!requireTreasurer() || !pendingExcelImport) return;
+      var modeRadio = document.querySelector('input[name="excel-import-mode"]:checked');
+      var mode = modeRadio ? modeRadio.value : "REPLACE";
+
+      if (mode === "REPLACE") {
+        state.txs = pendingExcelImport.txs;
+        if (pendingExcelImport.bca !== null) state.saldoRekeningBCA = pendingExcelImport.bca;
+        if (pendingExcelImport.lain2 !== null) state.lain2 = pendingExcelImport.lain2;
+        if (pendingExcelImport.hutang !== null) state.hutang = pendingExcelImport.hutang;
+      } else {
+        var maxNo = state.txs.reduce(function (m, t) { return (Number(t.no) || 0) > m ? Number(t.no) : m; }, 0);
+        pendingExcelImport.txs.forEach(function (t, idx) {
+          state.txs.push(Object.assign({}, t, { no: maxNo + idx + 1 }));
+        });
+      }
+
+      // Expand period range automatically if needed
+      state.txs.forEach(function (t) {
+        if (t.tanggal && t.tanggal < state.period.start) { state.period.start = t.tanggal; state.period.presetId = "CUSTOM"; }
+        if (t.tanggal && t.tanggal > state.period.end)   { state.period.end = t.tanggal;   state.period.presetId = "CUSTOM"; }
+      });
+
+      var countApplied = pendingExcelImport.txs.length;
+      pendingExcelImport = null;
+      inlineEditIdx = null;
+      closeModal("modal-import-excel");
+      saveState();
+      renderAll();
+      showToast("Berhasil mengimpor " + countApplied + " transaksi dari Excel!");
+    }
+
+    function downloadExcelTemplateCSV() {
+      var lines = [
+        "NO,TANGGAL,KETERANGAN,GRUP,USER,MASUK,KELUAR",
+        '1,2026-07-03,"SALDO AWAL BUKU",DSN,BENDAHARA,399128,0',
+        '2,2026-07-06,"PEMINDAHAN DANA DARI REK KE KAS",DSN,KASUN/RW,30000000,0',
+        '3,2026-07-06,"KONSUMSI RAPAT DUSUN",DSN,BENDAHARA,0,616000'
+      ];
+      var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "Template_Import_Kas_Dusun_Sejo.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast("Template CSV berhasil diunduh.");
+    }
+
+    // Boot Application Immediately
+    renderAll();
+  </script>
+</body>
+</html>
